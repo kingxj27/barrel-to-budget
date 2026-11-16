@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barrel to Budget Questions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column. Each question is a block: the question, then the model answer under a rule, then a "say it like this" line. */
+:root{
+  --bg:#a8b99a; --surface:#f6f1e4; --ink:#15191d; --ink2:#4a5057; --ink3:#6b7178; --rule:#4b5142; --accent:#2a78d6; --ansbg:#eef4fd; --warn:#a15c00; --warnbg:#fdf3e2;
+  --f-display:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#292d29; --surface:#343834; --ink:#eceeef; --ink2:#bfc3c6; --ink3:#9aa0a5; --rule:#3d413d; --accent:#3987e5; --ansbg:#1b2430; --warn:#f0b35a; --warnbg:#2b2417; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#292d29; --surface:#343834; --ink:#eceeef; --ink2:#bfc3c6; --ink3:#9aa0a5; --rule:#3d413d; --accent:#3987e5; --ansbg:#1b2430; --warn:#f0b35a; --warnbg:#2b2417; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 64px}
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--f-display);font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.05;margin:0 0 8px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:1.1rem;margin:0;font-weight:600;line-height:1.3;text-wrap:balance}
+p{margin:0}.lede{color:var(--ink2)}
+.eyebrow{font:500 .75rem var(--f-data);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+.q{display:flex;flex-direction:column;gap:10px;padding-top:22px;border-top:1px solid var(--rule)}
+.tag{font:500 .72rem var(--f-data);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.ans{background:var(--ansbg);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ans b.k{font:500 .72rem var(--f-data);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.say{color:var(--ink2)}.say b{color:var(--ink)}
+.watch{background:var(--warnbg);border-left:3px solid var(--warn);padding:10px 12px;border-radius:4px;font-size:.95rem}
+.num{font-family:var(--f-data);font-size:.92em}
+</style></head><body>
+<main>
+<header>
+  <div class="eyebrow">For re-reading, 14 November 2026</div>
+  <h1>Barrel to Budget Questions</h1>
+  <p class="lede">The questions from the quiz, the correct answer to each, and a way to say it aloud. Read the answer, close the page, then say it in your own words.</p>
+</header>
+
+<section class="q">
+  <span class="tag">Question 1</span>
+  <h2>What is the difference between a royalty and a profit tax?</h2>
+  <div class="ans"><b class="k">Answer</b>
+    <p>Royalty is charged on what the field produces, whether or not the company makes a profit. Profit tax is charged on taxable profit, after costs are deducted.</p></div>
+  <p class="say"><b>Say it like this:</b> "Royalty follows the barrel. Profit tax follows the profit."</p>
+</section>
+
+<section class="q">
+  <span class="tag">Question 2</span>
+  <h2>Why must royalty be paid even when there is no profit, and what does "in tranches" mean?</h2>
+  <div class="ans"><b class="k">Answer</b>
+    <p>It is a charge on production. The oil has already come out of the ground, so the royalty is due with or without profit.</p>
+    <p>"In tranches" means the rate steps up in bands of daily production. Onshore: 5% on the first 5,000 barrels a day, 7.5% on the next 5,000, and 15% on everything above 10,000. Shallow water pays 12.5% above 10,000.</p></div>
+</section>
+
+<section class="q">
+  <span class="tag">Question 3</span>
+  <h2>A field produces 20,000 barrels a day onshore. Why isn't royalty 15% of all of it?</h2>
+  <div class="ans"><b class="k">Answer</b>
+    <p>15% applies only to the barrels above 10,000. The sum, in barrels a day:</p>
+    <p class="num">5,000 × 5% = 250<br>5,000 × 7.5% = 375<br>10,000 × 15% = 1,500<br>Total = 2,125 barrels a day, which is 10.625% of 20,000</p></div>
+</section>
+
+<section class="q">
+  <span class="tag">Question 4 (price)</span>
+  <h2>Why does the government's share of a field's profit rise when the oil price falls?</h2>
+  <div class="ans"><b class="k">Answer</b>
+    <p>Royalty doesn't depend on profit. When the price falls, the company's margin and taxable profit shrink, but royalty is still due on every barrel. So the government's share of what's left goes up.</p></div>
+  <div class="watch">Watch the wording. The government's <b>share</b> rises, not the money it collects. Its total collection falls with price. Your first answer said the government makes more money at low prices, which is wrong.</div>
+</section>
+
+<section class="q">
+  <span class="tag">Question 4 (cap)</span>
+  <h2>What does the 65% cost-price cap do, and which costs are outside it?</h2>
+  <div class="ans"><b class="k">Answer</b>
+    <p>For hydrocarbon tax, a company can't deduct more than 65% of gross revenue in eligible costs in a year. Eligible costs are operating costs, capital allowances and any excess carried forward. Revenue $100, costs $90: the most it can deduct is $65, and the other $25 carries forward, subject to the same cap.</p>
+    <p>Outside the cap: royalty, the 3% HCDT contribution, rents and the NDDC levy. They are deducted on top.</p></div>
+  <div class="watch">"The cap leaves at least 35% of revenue" is not safe. Royalty and the other items come off as well, so the taxed profit can be lower than 35% of revenue.</div>
+</section>
+
+<section class="q">
+  <span class="tag">Question 5</span>
+  <h2>Your SUMIFS and the pivot differed by -0.0025. Why, and why does a match matter?</h2>
+  <div class="ans"><b class="k">Answer</b>
+    <p>The pivot shows the total rounded to two decimals. SUMIFS returned the full-precision number, with fractions of a cent underneath. Wrapping it in <span class="num">ROUND(B1,2)</span> made them equal. Nothing was divided wrongly.</p>
+    <p>A match between a formula and a pivot, two different methods on the same rows, shows the total is not an accident of one tool.</p></div>
+</section>
+
+<section class="q">
+  <span class="tag">Question 6</span>
+  <h2>SUMIFS or XLOOKUP: which adds up several rows for the same company and year?</h2>
+  <div class="ans"><b class="k">Answer</b>
+    <p>SUMIFS adds up every row that matches your conditions. XLOOKUP returns only the first match and ignores the rest, with no warning. Use SUMIFS for totals and XLOOKUP for one-off lookups.</p></div>
+</section>
+
+<section class="q">
+  <span class="tag">Question 7</span>
+  <h2>The PIA what-if for Ogbele is about $41m and the report shows about $15m paid. Why doesn't that prove the PIA is heavier?</h2>
+  <div class="ans"><b class="k">Answer</b>
+    <p>The PIA did not apply in 2018, so this is a comparison, not a validation. Two good reasons:</p>
+    <p>1. The what-if ignores incentives and losses that cut the old bill. The tax note recognises N9.03bn of incentives and N3.06bn of losses in 2018.</p>
+    <p>2. It rests on guesses: the cost split, the lease type and the exchange rate. The price ($74) is reported. The base case works out about 1.30m barrels from revenue and price, while the report says 1.2m were sold. At 1.2m the what-if falls from about $41m to about $36m. The two volumes are not reconciled.</p></div>
+  <div class="watch">The 1.8m barrels in the report is what was <b>produced</b>. Sales were 1.2m (annual report p.16), so a $60m what-if is no longer a live case. The NDDC treatment is a real assumption but moves the take by only about 0.6%, so it can't explain the gap.</div>
+</section>
+
+<section class="q">
+  <span class="tag">Question 8</span>
+  <h2>Which number in the payments table disagrees with the report and the model, and what do you do about it?</h2>
+  <div class="ans"><b class="k">Answer</b>
+    <p>Company income tax for NDPR in 2018: about <span class="num">$60.3m</span>, which is 62% of oil revenue. The report shows about $3.7m of cash tax in total. The model's income tax is about $17.3m. The raw source file has the same value, so the cleaning didn't cause it.</p>
+    <p>What to do: flag it, say the cause is unexplained, and don't use it as a benchmark. Keep it on the page but label it.</p></div>
+  <p class="say"><b>Say it like this:</b> "One line in the table doesn't reconcile to the annual report, and I couldn't explain it, so I show it and I don't rely on it."</p>
+</section>
+
+<section class="q">
+  <span class="tag">Question 9</span>
+  <h2>Explain the project in two sentences.</h2>
+  <div class="ans"><b class="k">A version to adapt, not to memorise</b>
+    <p>"Oil was once most of Nigeria's federal revenue and is now about a quarter, so I wanted to know how much of a field's money the government really takes. I built a calculator under the PIA 2021 and the Nigeria Tax Act 2025, and when I ran a real field, Ogbele, through it, the what-if came out about three times what was reported paid, which I treat as the size of what my model can't explain, not as a verdict."</p></div>
+  <div class="watch">Don't say "backed by real payment data" or "validated". Say "compared". The comparison isn't a test, because the PIA did not apply in 2017 or 2018.</div>
+</section>
+</main>
+</body></html>

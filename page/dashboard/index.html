@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Barrel to Budget</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+/* Shell: light sidebar + light content cards (Bonsai dashboard layout, borrowed structure only,
+   no Bonsai branding/assets), dark green hero on the Story tab, Notion-plain text for the narrative.
+   No icons, no filler badges — per the project's own "no decoration" rule. */
+:root{
+  --bg-light:#a8b99a; --bg-dark:#292d29;
+  --bg:#a8b99a; --surface:#f6f1e4; --ink:oklch(23% 0.015 255);
+  --ink2:oklch(42% 0.012 255); --ink3:oklch(54% 0.01 255);
+  --rule:oklch(from var(--ink) l c h / 42%);
+  --hero-bg:#122018; --hero-ink:#f1f5f1; --hero-ink2:#aec3b4; --hero-cream:#ecdfb9;
+  --accent:oklch(49% 0.11 155); --accent-ink:#ffffff;
+  --accent-soft:oklch(from var(--accent) l c h / 12%);
+  --s1:oklch(55% 0.14 40); --s2:oklch(62% 0.15 70); --s3:oklch(58% 0.10 125); --s4:oklch(50% 0.02 70);
+  --f-display:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#292d29; --surface:oklch(from #292d29 calc(l + 0.05) c h); --ink:oklch(93% 0.004 255);
+  --ink2:oklch(76% 0.008 255); --ink3:oklch(62% 0.008 255);
+  --hero-bg:#0d1813; --hero-ink:#eef3ee; --hero-ink2:#9fb6a6;
+  --accent:oklch(68% 0.13 155); --accent-ink:oklch(15% 0.02 155);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#292d29; --surface:oklch(from #292d29 calc(l + 0.05) c h); --ink:oklch(93% 0.004 255);
+  --ink2:oklch(76% 0.008 255); --ink3:oklch(62% 0.008 255);
+  --hero-bg:#0d1813; --hero-ink:#eef3ee; --hero-ink2:#9fb6a6;
+  --accent:oklch(68% 0.13 155); --accent-ink:oklch(15% 0.02 155);
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--f-body);display:flex;
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+a{color:var(--accent);text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.brand .name{font-family:var(--f-display);font-weight:600;letter-spacing:-.01em}
+.mono,.num{font-family:var(--f-data);font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+
+/* Theme toggle: minimal bulb, sits above the nav, top right of the sidebar header */
+.theme-toggle{all:unset;flex:none;width:30px;height:30px;border-radius:50%;
+  border:1px solid var(--rule);background:var(--bg-dark);color:var(--bg);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .2s ease,color .2s ease}
+.theme-toggle svg{width:14px;height:14px;display:block}
+:root[data-theme="dark"] .theme-toggle{background:var(--bg-light)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .theme-toggle{background:var(--bg-light)}}
+
+/* Sidebar */
+.sidebar{width:220px;flex:none;border-right:1px solid var(--rule);padding:24px 14px;
+  padding-top:max(24px,env(safe-area-inset-top,0px));
+  display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100dvh;overflow-y:auto}
+.sidehead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 10px}
+.brand .kicker{font:500 12px var(--f-data);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.brand .name{font-weight:600;font-size:16px}
+nav.tabs{display:flex;flex-direction:column;gap:2px}
+nav.tabs button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;min-height:38px;
+  display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--ink2);
+  transition:background .15s ease,color .15s ease}
+nav.tabs button:hover{background:var(--accent-soft);color:var(--ink)}
+nav.tabs button[aria-current="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sidefoot{margin-top:auto;padding:0 10px;font-size:12px;color:var(--ink3);line-height:1.5}
+
+/* Main */
+main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
+.panel{display:none;max-width:980px;margin:0 auto;flex-direction:column;gap:32px}
+.panel.active{display:flex}
+
+/* Hero (Story tab) */
+.hero{position:relative;overflow:hidden;background:var(--hero-bg);color:var(--hero-ink);
+  border-radius:16px;padding:clamp(24px,5vw,48px)}
+.hero-text{position:relative;z-index:2;display:flex;flex-direction:column;gap:14px}
+.hero .kicker{font:500 12px var(--f-data);letter-spacing:.08em;text-transform:uppercase;color:var(--hero-ink2)}
+.hero h1{font-size:clamp(26px,4.4vw,40px);line-height:1.12;font-weight:600;text-wrap:balance;max-width:20ch}
+.hero p{color:var(--hero-ink2);max-width:58ch;font-size:1.02rem}
+.infowrap{position:relative;display:inline-flex;margin-top:2px}
+.infobtn{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;
+  border:2px solid var(--rule);color:var(--ink2);
+  font-family:var(--f-display);font-weight:700;font-size:12px;
+  display:flex;align-items:center;justify-content:center;line-height:1;
+  transition:background .15s ease,color .15s ease}
+.infobtn:hover,.infobtn[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
+.infopop{position:absolute;top:27px;left:0;z-index:5;width:max(170px,46vw);max-width:220px;
+  background:var(--surface);color:var(--ink2);
+  font-size:12px;line-height:1.5;
+  border:2px solid var(--rule);
+  border-radius:7px;padding:8px 10px;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.infopop[hidden]{display:none}
+.hero .infobtn{border-color:var(--hero-ink2);color:var(--hero-ink2)}
+.hero .infobtn:hover,.hero .infobtn[aria-expanded="true"]{background:var(--hero-ink2);color:var(--hero-bg)}
+.hero .infopop{max-width:200px;background:oklch(from var(--hero-bg) calc(l + 0.07) c h);
+  color:var(--hero-ink2);font-size:11px;font-style:italic;line-height:1.45;
+  border:1px solid oklch(from var(--hero-ink2) l c h / 22%)}
+.sidefoot .infopop{top:auto;bottom:27px}
+.hero-figure{position:absolute;right:-2%;bottom:-10%;z-index:1;height:142%;
+  width:min(400px,46%);pointer-events:none;border-radius:12px;overflow:hidden;
+  -webkit-mask-image:radial-gradient(135% 135% at 100% 100%,#000 32%,transparent 80%);
+  mask-image:radial-gradient(135% 135% at 100% 100%,#000 32%,transparent 80%)}
+.hero-figure-photo{position:absolute;inset:0}
+.hero-figure-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;
+  filter:grayscale(1) brightness(.62) contrast(1.08)}
+.hero-figure-photo .duotone{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(150deg in oklch,var(--hero-cream) 0%,var(--hero-bg) 72%);
+  mix-blend-mode:color;opacity:.92}
+.hero-figure-photo::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(108deg,transparent 8%,rgba(247,200,96,.8) 20%,rgba(255,221,150,.35) 27%,transparent 36%),
+    linear-gradient(108deg,transparent 42%,rgba(247,200,96,.5) 52%,transparent 62%);
+  mix-blend-mode:screen;opacity:1}
+@media (max-width:760px){
+  .hero{padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .hero-figure{position:relative;inset:auto;right:auto;bottom:auto;z-index:1;height:208px;
+    width:100%;border-radius:0;order:1;
+    -webkit-mask-image:none;mask-image:none}
+  .hero-figure::after{content:"";position:absolute;inset:0;z-index:1;
+    background:linear-gradient(180deg,transparent 42%,var(--hero-bg) 97%)}
+  .hero-figure-photo img{object-position:50% 14%}
+  .hero-text{position:relative;z-index:2;order:2;margin-top:-52px;padding:0 20px 24px;gap:10px}
+  .hero-text .kicker{display:inline-block;background:var(--hero-cream);color:var(--hero-bg);
+    padding:4px 9px;border-radius:5px;font-weight:600;width:fit-content}
+  .hero-text h1{font-size:22px;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+}
+
+/* Narrative chapters: plain reading column, OWID/Pudding style */
+.chapter{display:flex;flex-direction:column;gap:8px;padding-top:26px;border-top:1px solid var(--rule)}
+.chapter:first-of-type{border-top:0;padding-top:0}
+.chapter h2{font-size:1.25rem;font-weight:600;text-wrap:balance}
+.chapter p{color:var(--ink2);max-width:66ch}
+.chapter .figure{font:500 1.05rem var(--f-data);color:var(--ink)}
+.chapter .cta{align-self:flex-start;margin-top:4px;background:var(--accent);color:var(--accent-ink);
+  border-radius:8px;padding:0 16px;min-height:40px;display:flex;align-items:center;font-weight:500;border:0}
+
+/* Cards (dashboard-style tabs) */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{position:relative;background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:16px;
+  display:flex;flex-direction:column;gap:6px;transition:box-shadow .15s ease}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:var(--accent-soft);mix-blend-mode:multiply;opacity:0;transition:opacity .15s ease}
+.card:hover::after{opacity:1}
+.card .k{font-size:13px;color:var(--ink3)}
+.card .v{font:500 24px var(--f-data);font-variant-numeric:tabular-nums}
+.card .d{font-size:13px;color:var(--ink2)}
+.panelhead{display:flex;flex-direction:column;gap:6px}
+.panelhead h1{font-size:1.5rem;font-weight:600}
+.panelhead p{color:var(--ink2);max-width:66ch}
+.frame-wrap{border:2px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--surface)}
+.frame-wrap iframe{width:100%;height:300px;min-height:120px;border:0;display:block}
+.stub{background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:20px;
+  display:flex;flex-direction:column;gap:10px}
+.stub .next{font-size:12px;color:var(--ink3);font-style:italic}
+.stub ul{margin:0;padding-left:1.1em;color:var(--ink2);display:flex;flex-direction:column;gap:6px}
+.stub .limits{border-left:2px solid var(--rule);padding-left:12px;color:var(--ink2);font-size:14px}
+.stub.limits{border-left:3px solid var(--s2)}
+.stub.limits p{color:var(--ink2);font-size:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card,
+  :root:not([data-theme="light"]) .ichart,:root:not([data-theme="light"]) .stub,
+  :root:not([data-theme="light"]) .frame-wrap{
+  box-shadow:0 1px 0 oklch(100% 0 0 / 5%) inset,0 10px 24px -16px oklch(0% 0 0 / 60%)}}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .ichart,
+:root[data-theme="dark"] .stub,:root[data-theme="dark"] .frame-wrap{
+  box-shadow:0 1px 0 oklch(100% 0 0 / 5%) inset,0 10px 24px -16px oklch(0% 0 0 / 60%)}
+
+/* Insights charts */
+.ichart{background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:18px;
+  display:flex;flex-direction:column;gap:10px}
+.ichart h3{font-size:1.05rem;font-weight:600}
+.sowhat{color:var(--ink2);font-size:14px;font-style:italic}
+.note{color:var(--ink3);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+.ybars{display:flex;align-items:flex-end;gap:7px;height:170px;overflow-x:auto;padding:4px 2px 6px;
+  border-bottom:1px solid var(--rule);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
+.ygroup{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;min-width:30px}
+.ygroup .cols{display:flex;align-items:flex-end;gap:2px;height:136px}
+.ygroup .col{width:11px;border-radius:2px 2px 0 0;min-height:1px}
+.ygroup .col.flag{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 3px,transparent 3px 6px)}
+.ygroup .col.missing{background:var(--rule);opacity:.5}
+.ygroup .yr{font:12px var(--f-data);color:var(--ink3)}
+.ygroup .yr.flag{color:var(--s2);font-weight:600}
+
+.hbars{display:flex;flex-direction:column;gap:8px}
+.hbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;align-items:center;gap:10px}
+.hbar .lbl{font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .track{background:var(--bg);border-radius:4px;height:16px;position:relative;overflow:hidden}
+.hbar .fill{height:100%;border-radius:4px}
+.hbar .val{font:13px var(--f-data);color:var(--ink);white-space:nowrap;min-width:52px;text-align:right}
+
+@media (max-width:820px){
+  .hbar{grid-template-columns:100px 1fr auto}
+  body{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;align-items:center;
+    overflow-x:auto;padding:12px 10px;gap:14px;border-right:0;border-bottom:1px solid var(--rule)}
+  .brand{padding:0}
+  .brand .name{font-size:14px;white-space:nowrap}
+  nav.tabs{flex-direction:row;gap:4px}
+  nav.tabs button{white-space:nowrap}
+  .sidefoot{display:none}
+}
+</style></head><body>
+
+<div class="sidebar">
+  <div class="sidehead">
+    <div class="brand"><span class="name">Barrel to Budget</span></div>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 3.5a6 6 0 0 0-3 11.2v1.3a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1.3a6 6 0 0 0-3-11.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M10.3 19.5h3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M10.7 21.2h2.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="story" aria-current="true">Story</button>
+    <button data-tab="calculator">Calculator</button>
+    <button data-tab="insights">Insights</button>
+    <button data-tab="breakeven">Break-even</button>
+    <button data-tab="ogbele">Ogbele</button>
+    <button data-tab="method">Method and assumptions</button>
+  </nav>
+  <div class="sidefoot">
+    <span class="infowrap">
+      <button class="infobtn" type="button" aria-expanded="false" aria-controls="modelinfo">i</button>
+      <span class="infopop" id="modelinfo" role="note" hidden>A model of the licence-level fiscal terms under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025. Not tax or legal advice.</span>
+    </span>
+  </div>
+</div>
+
+<main>
+
+<section class="panel active" id="panel-story">
+  <div class="hero">
+    <div class="hero-text">
+      <span class="kicker">Barrel to Budget &middot; a field-level model</span>
+      <h1>Oil used to fund most of Nigeria. Now it funds a quarter.</h1>
+      <p>Crude once supplied the large majority of federal government revenue; today it is a much smaller share, even though the barrels and the taxes on them still shape the budget. This project asks a narrower question: of the money one oil field makes, how much does government actually take &mdash; under the rules written in 2021 and 2025.</p>
+      <span class="infowrap">
+        <button class="infobtn" type="button" aria-expanded="false" aria-controls="draftinfo">i</button>
+        <span class="infopop" id="draftinfo" role="note" hidden>Draft figure, to source-check before publishing: oil's share of federal revenue, 73.9% &rarr; 25.8% (years to confirm).</span>
+      </span>
+    </div>
+    <div class="hero-figure" aria-hidden="true">
+      <div class="hero-figure-photo"><img src="/page/dashboard/assets/hero-worker.webp" alt=""><i class="duotone" aria-hidden="true"></i></div>
+    </div>
+  </div>
+
+  <div class="chapter">
+    <h2>1. A shrinking share, a still-complicated bill</h2>
+    <p>However small oil's share of the federal budget has become, the rules for taxing a single barrel did not get simpler. The Petroleum Industry Act 2021 and, for deep offshore, the Nigeria Tax Act 2025 layer royalty, a hydrocarbon tax, company income tax and a development levy on top of each other, each with its own base and its own exceptions.</p>
+  </div>
+
+  <div class="chapter">
+    <h2>2. The layers, in order</h2>
+    <p>Royalty comes off the top, whether or not the field is profitable. Hydrocarbon tax follows, capped at 65% of revenue in deductible costs. Company income tax and a 4% development levy apply to what's left, and a separate NDDC levy sits alongside. The calculator breaks a single field-year into exactly these pieces.</p>
+    <button class="cta" data-goto="calculator">Open the calculator &rarr;</button>
+  </div>
+
+  <div class="chapter">
+    <h2>3. One real field: Ogbele</h2>
+    <p class="figure">PIA what-if $40.8m vs. reported paid $15.3m (2018)</p>
+    <p>Ogbele is a marginal Niger Delta field run by Aradel's subsidiary NDPR. The PIA did not exist in 2017 or 2018, so running those years through it is a what-if, not a validation &mdash; the gap is the size of what the model does not explain, not proof the new regime is heavier.</p>
+    <button class="cta" data-goto="ogbele">See the Ogbele comparison &rarr;</button>
+  </div>
+
+  <div class="chapter">
+    <h2>4. The honest gap</h2>
+    <p>Three things keep the what-if from being a clean test: incentives and loss carry-forwards the model doesn't apply, a barrels-sold figure that doesn't reconcile to the reported revenue, and one payments-table line (2018 company income tax) that disagrees with both the annual report and the model, for reasons that are still unexplained. All three are listed, not hidden.</p>
+  </div>
+
+  <div class="chapter">
+    <h2>5. Break-even: two different prices</h2>
+    <p class="figure">Onshore $23 / $28 &middot; shallow $37 / $47 &middot; deepwater $40 / $50</p>
+    <p>For each archetype, the field recovers its capital at the first price; the company only clears zero, after royalties and tax, at the second. That gap is the price premium the fiscal regime adds before a company sees a dollar.</p>
+    <button class="cta" data-goto="breakeven">See the break-even chart &rarr;</button>
+  </div>
+
+  <div class="chapter">
+    <h2>6. Your turn</h2>
+    <p>Change the oil price, the barrels a day, the licence or the area, and watch government take move. Every number the model relies on is labelled verified, unverified or assumed, so you can see exactly where to disagree with it.</p>
+    <button class="cta" data-goto="calculator">Try your own field &rarr;</button>
+  </div>
+</section>
+
+<section class="panel" id="panel-calculator">
+  <div class="panelhead"><h1>Calculator</h1><p>One field, one year. Oil price, production and licence terms on the right; government take, the split and the assumptions behind it on the left.</p></div>
+  <div class="cards">
+    <div class="card"><span class="k">Government take</span><span class="v">42%</span><span class="d">of revenue, Ogbele 2018</span></div>
+    <div class="card"><span class="k">To government</span><span class="v">$40.8m</span><span class="d">of $96.5m revenue</span></div>
+    <div class="card"><span class="k">Company net cash</span><span class="v">$2.3m</span><span class="d">after take, capex and HCDT</span></div>
+    <div class="card"><span class="k">Reported paid</span><span class="v">$15.3m</span><span class="d">actual 2018 payments (pre-PIA)</span></div>
+  </div>
+  <div class="frame-wrap"><iframe src="/page/app/index.html" title="Barrel to Budget calculator" loading="lazy"></iframe></div>
+</section>
+
+<section class="panel" id="panel-insights">
+  <div class="panelhead"><h1>Insights</h1><p>From the cleaned payments table: 6,018 rows, 1999&ndash;2021, company fiscal payments and state in-kind sales. See <span class="mono">docs/eda/EDA_summary.md</span>.</p></div>
+
+  <div class="stub limits">
+    <p><b>Data limits, up front.</b> 2020 has no rows at all. 2019 shows $0.21bn against $9&ndash;17bn in neighbouring years &mdash; a naira-conversion error, not a real collapse. Usable years for any year-over-year reading: 2017, 2018 and 2021. This is pre-PIA data: it frames the story and does not validate the calculator.</p>
+  </div>
+
+  <div class="ichart">
+    <h3>Company payments and state in-kind sales, by year</h3>
+    <p class="sowhat">So what: company payments swing with oil prices and production, not with policy &mdash; the 2008 and 2011&ndash;13 peaks track price cycles, not a tax change.</p>
+    <div class="legend"><span><i class="sw" style="background:var(--s3)"></i>Company fiscal payment</span><span><i class="sw" style="background:var(--s4)"></i>State sales / in-kind (not a company payment)</span></div>
+    <div class="ybars" id="chartYear" role="img" aria-label="Company payments and state in-kind sales by year, 1999 to 2021"></div>
+    <p class="note">* 2019 is unreliable (naira conversion error). 2020 has no rows at all. Hover a bar for the exact figure.</p>
+  </div>
+
+  <div class="ichart">
+    <h3>Royalty against petroleum profit tax</h3>
+    <p class="sowhat">So what: royalty, charged on production, used to run well below profit tax &mdash; until 2021, when royalty overtook it for the first time in the table.</p>
+    <div class="legend"><span><i class="sw" style="background:var(--s2)"></i>Petroleum profit tax</span><span><i class="sw" style="background:var(--s1)"></i>Royalty</span></div>
+    <div class="ybars" id="chartRoyalty" role="img" aria-label="Royalty against petroleum profit tax by year, 1999 to 2021"></div>
+    <p class="note">* 2014 shows profit tax near zero against $5.8bn of royalty &mdash; a gap in the data, not a real collapse. 2021 is the one year royalty clearly exceeds profit tax.</p>
+  </div>
+
+  <div class="ichart">
+    <h3>Where company payments went, 1999&ndash;2021</h3>
+    <p class="sowhat">So what: profit tax and royalty alone are 80% of everything paid &mdash; the other twelve categories combined are a fifth.</p>
+    <div class="hbars" id="chartCategory" role="img" aria-label="Company payments by category, 1999 to 2021"></div>
+  </div>
+
+  <div class="ichart">
+    <h3>Who paid the most, 2018</h3>
+    <p class="sowhat">So what: five companies, of 65 paying that year, carried 53% of the bill &mdash; concentration this project's single-field model can't show.</p>
+    <div class="hbars" id="chartTop2018" role="img" aria-label="Top payers in 2018"></div>
+    <p class="note">Name cleaning caveat: "Mobil" appears under 6 spellings in the raw table. 2018 uses one spelling only, so this ranking is safe; a multi-year company trend would need the names cleaned first.</p>
+  </div>
+
+  <div class="stub">
+    <p class="next">What the model can't tell you.</p>
+    <ul>
+      <li>Nothing here is PIA-era: it's the old regime, shown to frame the story, not to check the calculator against.</li>
+      <li>Company-level trends across years need the name variants merged first (not done).</li>
+      <li>Totals are as reported in the source table, not independently audited.</li>
+    </ul>
+  </div>
+
+  <div class="stub">
+    <p class="next">Coming next &mdash; not built yet.</p>
+    <ul>
+      <li>An interactive table filterable by company and year, once names are cleaned across years.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel" id="panel-breakeven">
+  <div class="panelhead"><h1>Break-even</h1><p>The price a field needs to recover its capital, the higher price the company needs to clear zero after tax, and how government's share of profit moves with price &mdash; for three illustrative fields.</p></div>
+  <div class="frame-wrap"><iframe src="/page/index.html#breakeven" title="Break-even and sensitivity" loading="lazy"></iframe></div>
+</section>
+
+<section class="panel" id="panel-ogbele">
+  <div class="panelhead"><h1>Ogbele</h1><p>One real field, two years, run as a PIA what-if next to what was actually reported paid.</p></div>
+  <div class="frame-wrap"><iframe src="/page/index.html#ogbele" title="Ogbele comparison" loading="lazy"></iframe></div>
+</section>
+
+<section class="panel" id="panel-method">
+  <div class="panelhead"><h1>Method and assumptions</h1><p>Every rate the engine uses, checked against the Act text, with the exceptions listed by name.</p></div>
+  <div class="frame-wrap"><iframe src="/page/index.html#method" title="Method and assumptions" loading="lazy"></iframe></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  var tabs = document.getElementById('tabs');
+  function activate(id){
+    Array.prototype.forEach.call(tabs.children, function(b){ b.setAttribute('aria-current', b.dataset.tab===id ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.panel'), function(p){ p.classList.toggle('active', p.id === 'panel-'+id); });
+    if (history.replaceState) history.replaceState(null, '', '#'+id);
+  }
+  tabs.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tab]'); if (!b) return;
+    activate(b.dataset.tab);
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-goto]'); if (!b) return;
+    activate(b.dataset.goto);
+    document.querySelector('main').scrollTo({top:0, behavior:'smooth'});
+  });
+  var initial = (location.hash || '').slice(1);
+  if (initial && document.getElementById('panel-'+initial)) activate(initial);
+})();
+(function(){
+  var btn = document.getElementById('themeToggle');
+  var KEY = 'btb-theme';
+  function effective(){
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches) ? 'dark' : 'light';
+  }
+  function propagate(mode){
+    Array.prototype.forEach.call(document.querySelectorAll('.frame-wrap iframe'), function(f){
+      try { if (f.contentDocument) f.contentDocument.documentElement.setAttribute('data-theme', mode); } catch(e){}
+    });
+  }
+  function apply(mode, persist){
+    document.documentElement.setAttribute('data-theme', mode);
+    btn.setAttribute('aria-pressed', mode === 'dark');
+    btn.setAttribute('aria-label', mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    if (persist) { try { localStorage.setItem(KEY, mode); } catch(e){} }
+    propagate(mode);
+  }
+  var saved; try { saved = localStorage.getItem(KEY); } catch(e){}
+  apply((saved === 'dark' || saved === 'light') ? saved : effective(), false);
+  btn.addEventListener('click', function(){ apply(effective() === 'dark' ? 'light' : 'dark', true); });
+  Array.prototype.forEach.call(document.querySelectorAll('.frame-wrap iframe'), function(f){
+    f.addEventListener('load', function(){ propagate(effective()); });
+  });
+})();
+(function(){
+  function resize(f){
+    try {
+      var doc = f.contentDocument;
+      if (!doc) return;
+      var h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0);
+      if (h > 0) f.style.height = h + 'px';
+    } catch(e){}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.frame-wrap iframe'), function(f){
+    f.addEventListener('load', function(){
+      resize(f);
+      try {
+        if (f.contentWindow && f.contentWindow.ResizeObserver && f.contentDocument) {
+          new f.contentWindow.ResizeObserver(function(){ resize(f); }).observe(f.contentDocument.documentElement);
+        }
+      } catch(e){}
+    });
+  });
+  window.addEventListener('resize', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.frame-wrap iframe'), function(f){ resize(f); });
+  });
+})();
+(function(){
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.infobtn');
+    Array.prototype.forEach.call(document.querySelectorAll('.infobtn[aria-expanded="true"]'), function(open){
+      if (open !== b) { open.setAttribute('aria-expanded','false'); open.nextElementSibling.hidden = true; }
+    });
+    if (!b) return;
+    var pop = b.nextElementSibling;
+    var isOpen = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', String(!isOpen));
+    pop.hidden = isOpen;
+  });
+})();
+</script>
+<script>
+(function(){
+  // From docs/eda/payments_by_year_group_usd_bn.csv. [year, companyPayment, stateInKind] $bn.
+  var PAY_YEAR = [[1999,1.895,0],[2000,5.223,0],[2001,5.807,0],[2002,3.475,0],[2003,5.811,0],[2004,9.761,0],
+    [2005,15.992,0],[2006,16.281,27.177],[2007,13.593,29.201],[2008,19.532,47.794],[2009,11.477,17.611],
+    [2010,16.226,27.635],[2011,29.584,36.724],[2012,31.974,30.374],[2013,30.266,27.091],[2014,9.138,0],
+    [2015,12.051,12.65],[2016,9.039,13.882],[2017,9.385,10.189],[2018,16.608,16.004],[2019,0.206,0.05],
+    [2021,11.129,0]];
+  // From docs/eda/royalty_vs_ppt_by_year.csv. [year, petroleumProfitTax, royalty] $bn.
+  var ROYALTY_PPT = [[1999,0.759,0.899],[2000,3.227,1.793],[2001,3.616,1.781],[2002,1.809,1.362],[2003,3.277,1.929],
+    [2004,6.226,2.822],[2005,10.396,4.682],[2006,10.627,4.415],[2007,8.084,3.868],[2008,10.957,5.442],
+    [2009,5.4,2.609],[2010,8.59,3.929],[2011,18.764,5.53],[2012,18.852,6.513],[2013,17.745,6.301],
+    [2014,0.011,5.797],[2015,5.346,2.892],[2016,4.217,1.643],[2017,5.048,2.301],[2018,6.927,3.776],
+    [2019,0.022,0.015],[2021,3.086,5.189]];
+  // From docs/eda/company_payments_by_category.csv. [category, $bn], 1999-2021 total.
+  var CATEGORY = [["Petroleum profit tax",152.986],["Royalty",75.489],["NLNG dividend",14.97],["VAT",8.531],
+    ["NDDC levy",8.07],["Education tax",7.311],["Bonuses and licence fees",5.606],["Company income tax",4.116],
+    ["Withholding tax",4.004],["Fees and other",1.522],["NCDMB levy",0.916],["Gas flare penalty",0.562],
+    ["Capital gains tax",0.211],["Rent",0.157]];
+  // From docs/eda/EDA_summary.md point 6 and eda_output.txt. [entity, $bn], 2018 only.
+  var TOP2018_NAMED = [["Mobil Producing Nigeria Unlimited",2.371],["Shell Petroleum Development Company",2.348],
+    ["Shell Nig. Exp. & Production Co (SNEPCO)",1.544],["Total E&P Nigeria Limited",1.366],
+    ["Nigeria Petroleum Development Co (NPDC)",1.154]];
+  var TOP2018_TOTAL = 16.608, TOP2018_UNNAMED = 60;
+
+  var UNUSABLE = {2019:1}, MISSING = {2020:1};
+  function bn(v){ return "$"+v.toFixed(2)+"bn" }
+  function el(tag, attrs){ var e=document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e }
+
+  function yearGroups(host, rows, cols){
+    host.innerHTML = "";
+    var allVals = rows.reduce(function(a,r){ return a.concat(r.slice(1)) }, []);
+    var max = Math.max.apply(null, allVals) || 1;
+    // Insert a visible gap for the missing year so the break in coverage reads at a glance.
+    var years = rows.map(function(r){ return r[0] });
+    var full = []; for (var y = years[0]; y <= years[years.length-1]; y++) full.push(y);
+    full.forEach(function(y){
+      var row = rows.find(function(r){ return r[0] === y });
+      var g = el("div", {class:"ygroup"});
+      var colsEl = el("div", {class:"cols"});
+      if (row){
+        cols.forEach(function(c){
+          var v = row[c.i];
+          var bar = el("div", {class:"col"+(UNUSABLE[y]?" flag":""), title:c.label+" "+y+": "+bn(v)});
+          bar.style.background = c.color;
+          bar.style.height = Math.max(2, v/max*136) + "px";
+          colsEl.appendChild(bar);
+        });
+      } else {
+        var ph = el("div", {class:"col missing", title:y+": no rows in the source table"});
+        ph.style.height = "136px";
+        colsEl.appendChild(ph);
+      }
+      g.appendChild(colsEl);
+      var yr = el("span", {class:"yr"+(UNUSABLE[y]||MISSING[y]?" flag":"")});
+      yr.textContent = (""+y).slice(2) + (UNUSABLE[y]||MISSING[y] ? "*" : "");
+      g.appendChild(yr);
+      host.appendChild(g);
+    });
+  }
+
+  function hBarList(host, rows, opts){
+    host.innerHTML = "";
+    var max = Math.max.apply(null, rows.map(function(r){ return r[1] }));
+    rows.forEach(function(r){
+      var row = el("div", {class:"hbar"});
+      var lbl = el("span", {class:"lbl"}); lbl.textContent = r[0];
+      var track = el("div", {class:"track"});
+      var fill = el("div", {class:"fill", title:r[0]+": "+bn(r[1])+(opts&&opts.pct?" ("+(r[1]/opts.total*100).toFixed(1)+"%)":"")});
+      fill.style.width = Math.max(1, r[1]/max*100) + "%";
+      fill.style.background = (opts && opts.color) || "var(--s3)";
+      track.appendChild(fill);
+      var val = el("span", {class:"val mono"}); val.textContent = bn(r[1]);
+      row.appendChild(lbl); row.appendChild(track); row.appendChild(val);
+      host.appendChild(row);
+    });
+  }
+
+  function render(){
+    var y1 = document.getElementById('chartYear');
+    if (y1) yearGroups(y1, PAY_YEAR, [{i:1,label:"Company fiscal payment",color:"var(--s3)"},{i:2,label:"State sales / in-kind",color:"var(--s4)"}]);
+    var y2 = document.getElementById('chartRoyalty');
+    if (y2) yearGroups(y2, ROYALTY_PPT, [{i:1,label:"Petroleum profit tax",color:"var(--s2)"},{i:2,label:"Royalty",color:"var(--s1)"}]);
+    var c1 = document.getElementById('chartCategory');
+    if (c1) hBarList(c1, CATEGORY.slice().sort(function(a,b){return b[1]-a[1]}), {color:"var(--s3)"});
+    var c2 = document.getElementById('chartTop2018');
+    if (c2){
+      var rows = TOP2018_NAMED.map(function(r){ return [r[0], r[1]] });
+      var namedTotal = TOP2018_NAMED.reduce(function(a,r){ return a+r[1] }, 0);
+      rows.push(["Other "+TOP2018_UNNAMED+" entities", TOP2018_TOTAL - namedTotal]);
+      hBarList(c2, rows, {color:"var(--s1)", pct:true, total:TOP2018_TOTAL});
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
+})();
+</script>
+</body></html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Barrel to Budget Calculator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#a8b99a;--surface:#f6f1e4;--ink:oklch(23% 0.015 255);--ink2:oklch(42% 0.012 255);--ink3:oklch(54% 0.01 255);
+--rule:oklch(from var(--ink) l c h / 42%);
+--s1:oklch(55% 0.14 40);--s2:oklch(62% 0.15 70);--s3:oklch(58% 0.10 125);--s4:oklch(50% 0.02 70);
+--rest:oklch(from var(--ink) l c h / 8%);
+--acc:oklch(49% 0.11 155);--onacc:#fff;--accsoft:oklch(from var(--acc) l c h / 12%);--r:12px;--pad:16px;
+--sans:"Inter Tight",system-ui,sans-serif;--head:"Montserrat",system-ui,sans-serif;--mono:"Inter Tight",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#292d29;--surface:oklch(from #292d29 calc(l + 0.05) c h);--ink:oklch(93% 0.004 255);--ink2:oklch(76% 0.008 255);--ink3:oklch(62% 0.008 255);
+--s1:oklch(66% 0.15 40);--s2:oklch(72% 0.16 70);--s3:oklch(68% 0.11 125);--s4:oklch(62% 0.025 70);
+--acc:oklch(68% 0.13 155);--onacc:oklch(15% 0.02 155);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#292d29;--surface:oklch(from #292d29 calc(l + 0.05) c h);--ink:oklch(93% 0.004 255);--ink2:oklch(76% 0.008 255);--ink3:oklch(62% 0.008 255);
+--s1:oklch(66% 0.15 40);--s2:oklch(72% 0.16 70);--s3:oklch(68% 0.11 125);--s4:oklch(62% 0.025 70);
+--acc:oklch(68% 0.13 155);--onacc:oklch(15% 0.02 155);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.01em}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+header{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+.kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.lede{color:var(--ink2);max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:2px solid var(--rule);border-radius:var(--r);padding:var(--pad);display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card{box-shadow:0 1px 0 oklch(100% 0 0 / 5%) inset,0 10px 24px -16px oklch(0% 0 0 / 60%)}}
+:root[data-theme="dark"] .card{box-shadow:0 1px 0 oklch(100% 0 0 / 5%) inset,0 10px 24px -16px oklch(0% 0 0 / 60%)}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 14px var(--sans);cursor:pointer;border-radius:999px;min-height:40px;padding:0 18px;
+  border:2px solid var(--rule);background:var(--surface);color:var(--ink2);transition:background .15s ease,color .15s ease}
+button:hover{background:var(--accsoft);color:var(--ink)}
+button.primary,button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.primary:hover,button[aria-pressed="true"]:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h2.headline{font-size:clamp(24px,4.2vw,34px);line-height:1.15;font-weight:600;text-wrap:balance}
+.sub{color:var(--ink2);text-wrap:pretty}
+.bar{display:flex;gap:2px;height:56px;border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg{height:100%;min-width:0;transition:flex-basis .35s ease;position:relative;display:flex;align-items:flex-end;padding:6px 8px;font-size:12px;color:#fff;overflow:hidden;white-space:nowrap}
+.seg.rest{background:var(--rest);color:var(--ink2)}
+.seg:hover,.seg:focus{filter:brightness(1.08);outline:none}
+@media (prefers-reduced-motion:reduce){.seg{transition:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.tip{min-height:22px;font-size:14px;color:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font:500 22px var(--mono);font-variant-numeric:tabular-nums}
+.stat small{color:var(--ink3);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:500;color:var(--ink3);font-size:13px}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:600;border-bottom:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.lab{font-size:14px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.field label output{font-family:var(--mono);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+input[type=number],select{font:400 16px var(--mono);min-height:44px;padding:0 10px;border:2px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+select{font-family:var(--sans)}
+details{border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:center}
+.adv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:420px){.adv{grid-template-columns:1fr}}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;grid-column:1/-1;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+.note{font-size:14px;color:var(--ink2);border-left:2px solid var(--rule);padding-left:12px}
+.gainlose{background:var(--accsoft);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--ink);line-height:1.5}
+.gainlose b{font-family:var(--head);font-weight:600}
+.compare{border:2px solid var(--rule);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.compare[hidden]{display:none}
+.comparehead{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-family:var(--head);font-weight:600;font-size:13px}
+.comparehead b{font-weight:600;text-wrap:balance}
+.comparerow2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:baseline;border-top:1px solid var(--rule);padding-top:6px}
+.comparerow2 .cl{font-size:13px;color:var(--ink2)}
+.comparerow2 .cv{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px}
+.comparediff{font-size:13px;color:var(--ink2);margin-top:4px;font-style:italic}
+.sharerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .wrap{max-width:none}
+  header .pagelink,.presets,.sharerow,#snap,#tv,aside.card,footer{display:none!important}
+  .grid{display:block}
+  main.card{border:0;padding:0}
+  .bar .seg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  details{display:block}
+  summary{display:none}
+}
+.flags{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.flag{font-size:14px;color:var(--ink2)}
+.chip{font-size:12px;border:1px solid var(--rule);border-radius:6px;padding:1px 6px;margin-right:6px;color:var(--ink)}
+.chip.assumption{border-color:var(--s2)}.chip.unverified{border-color:var(--s1)}
+footer{margin-top:20px;font-size:13px;color:var(--ink3);max-width:80ch}
+.infowrap{position:relative;display:inline-flex}
+.infobtn{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;
+  border:2px solid var(--rule);color:var(--ink2);
+  font-family:var(--head);font-weight:700;font-size:12px;
+  display:flex;align-items:center;justify-content:center;line-height:1;
+  transition:background .15s ease,color .15s ease}
+.infobtn:hover,.infobtn[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
+.infopop{position:absolute;bottom:30px;left:0;z-index:5;width:max(240px,70vw);max-width:360px;
+  background:var(--surface);color:var(--ink2);font-size:13px;line-height:1.5;
+  border:2px solid var(--rule);border-radius:8px;padding:10px 12px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.infopop[hidden]{display:none}
+.tbl[hidden]{display:none}
+a{color:var(--acc);text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline}
+.pagelink{font-size:14px}
+</style></head><body><div class="wrap">
+<header>
+<p class="kicker"><a href="/page/dashboard/index.html" target="_top" style="color:inherit">&larr; Barrel to Budget</a></p>
+<h1 style="font-size:15px;font-weight:500;color:var(--ink2)">Oil and gas fiscal regime calculator: PIA 2021 and the Nigeria Tax Act 2025</h1>
+<p class="sub pagelink"><a href="/page/index.html#method">Method and assumptions</a> &middot; <a href="/page/index.html#sensitivity">how take moves with price, across three field types</a></p>
+</header>
+<div class="grid">
+<main class="card" id="out" aria-live="polite">
+ <div class="presets"><button class="primary" id="p18" aria-pressed="true">Load Ogbele 2018</button><button id="p17" aria-pressed="false">Load Ogbele 2017</button></div>
+ <h2 class="headline" id="hl"></h2>
+ <p class="sub" id="sub"></p>
+ <div class="bar" id="bar" role="img" aria-label="Split of revenue"></div>
+ <div class="legend" id="legend"></div>
+ <p class="tip" id="tip">Hover or tap a segment for its amount.</p>
+ <div class="stats" id="stats"></div>
+ <p class="gainlose" id="gainlose"></p>
+ <div><button id="snap" type="button">Save this as Case A, to compare</button> <button id="tv" aria-pressed="false">View as table</button></div>
+ <div class="compare" id="compare" hidden></div>
+ <div class="tbl" id="tbl" hidden></div>
+ <p class="note" id="cmp" hidden></p>
+ <p class="note" id="areanote" hidden></p>
+ <details><summary>Assumptions behind this result</summary><div class="flags" id="flags"></div><p class="note" style="margin-top:10px">This result alone, not the model's method. <a href="/page/index.html#method">Read the full method and assumptions →</a></p></details>
+ <div class="sharerow">
+  <button id="copySum" type="button">Copy one-page summary</button>
+  <button id="printSum" type="button">Save as PDF</button>
+ </div>
+</main>
+<aside class="card">
+ <div class="field"><label for="price">Oil price, $ a barrel <output id="priceO"></output></label><input type="range" id="price" min="20" max="150" step="1"></div>
+ <div class="field"><label for="bpd">Barrels a day</label><input type="number" id="bpd" min="0" step="100" inputmode="decimal"></div>
+ <div class="field"><label for="opex">Operating cost, $ a barrel</label><input type="number" id="opex" min="0" step="0.5" inputmode="decimal"></div>
+ <details><summary>Advanced</summary><div class="adv">
+  <div class="field"><label for="area">Area</label><select id="area"><option value="onshore">Onshore</option><option value="shallow">Shallow water</option><option value="deep">Deep offshore</option><option value="frontier">Frontier</option></select></div>
+  <div class="field"><label for="lic">Licence</label><select id="lic"><option value="PML">PML (30% HCT)</option><option value="PPL">PPL (15% HCT)</option></select></div>
+  <div class="field"><label for="allow">Capital allowance, $m a year</label><input type="number" id="allow" min="0" step="0.5" inputmode="decimal"></div>
+  <div class="field"><label for="capex">Cash capex, $m (optional)</label><input type="number" id="capex" min="0" step="0.5" inputmode="decimal" placeholder="same as allowance"></div>
+  <div class="field"><label for="nddc">NDDC budget, $m</label><input type="number" id="nddc" min="0" step="0.5" inputmode="decimal"></div>
+  <div class="field"><label for="yr">Assessment year</label><input type="number" id="yr" min="2021" max="2040" step="1" inputmode="numeric"></div>
+  <div class="field"><label for="cum">Barrels produced before, millions</label><input type="number" id="cum" min="0" step="1" inputmode="decimal"></div>
+  <label class="check"><input type="checkbox" id="conv"> Converted lease</label>
+ </div></details>
+</aside>
+</div>
+<footer><span class="infowrap">
+  <button class="infobtn" type="button" aria-expanded="false" aria-controls="footerinfo">i</button>
+  <span class="infopop" id="footerinfo" role="note" hidden>A model of the licence-level fiscal terms, built from the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025. Production sharing contracts are not modelled. Parameters not yet checked against the primary text are listed under assumptions.</span>
+</span></footer>
+</div>
+<script>"use strict";(()=>{var w="Nigeria Tax Act 2025 (NASS signed copy)",o="PIA Seventh Schedule Part III",m="PIA Sixth Schedule",B={royaltyTerrain:{onshore:{value:.15,status:"verified",source:`${o} para 10(2)(a)`},shallow:{value:.125,status:"verified",source:`${o} para 10(2)(b), water depth up to 200m`},deep:{value:.075,status:"verified",source:`${o} para 10(2)(c), water depth over 200m`},frontier:{value:.075,status:"verified",source:`${o} para 10(2)(d)`},smallTier1Rate:{value:.05,status:"verified",source:`${o} para 10(4)(a)`},smallTier1Bpd:{value:5e3,status:"verified",source:`${o} para 10(4)(a)`},smallTier2Rate:{value:.075,status:"verified",source:`${o} para 10(4)(b)`},smallTier2EndBpd:{value:1e4,status:"verified",source:`${o} para 10(4) proviso: share over 10,000 bopd pays the terrain rate`},deepBelowThresholdRate:{value:.05,status:"verified",source:`${o} para 10(3); read as a tranche: 5% up to 50,000 bopd, terrain rate on the share above`},deepThresholdBpd:{value:5e4,status:"verified",source:`${o} para 10(3)`}},priceRoyalty:{floorPrice:{value:50,status:"verified",source:`${o} para 11(1)(a), 2020 benchmark`},midPrice:{value:100,status:"verified",source:`${o} para 11(1)(b), 2020 benchmark`},highPrice:{value:150,status:"verified",source:`${o} para 11(1)(c), 2020 benchmark`},rateAtMid:{value:.05,status:"verified",source:`${o} para 11(1)(b)`},rateAtHigh:{value:.1,status:"verified",source:`${o} para 11(1)(c)`},indexationPerYear:{value:.02,status:"verified",source:`${o} para 11(1): benchmarks rise 2% a year from the start of 2021`},additive:{value:!0,status:"verified",source:"PIA Seventh Schedule para 9(2)(a): production royalty plus price royalty. No price royalty for frontier (para 11(2))"}},hct:{ratePml:{value:.3,status:"verified",source:"PIA s.267(a); also NTA s.72(a)"},ratePpl:{value:.15,status:"verified",source:"PIA s.267(b); also NTA s.72(b)"},appliesTo:{onshore:{value:!0,status:"verified",source:"PIA s.267: onshore and shallow water"},shallow:{value:!0,status:"verified",source:"PIA s.267: onshore and shallow water"},deep:{value:!0,status:"verified",source:`${w} s.65(1): Part applies to onshore, shallow water and deep offshore; s.65(4) keeps only the frontier exemption. PIA s.260(3) had excluded deep offshore too. Text seen in gazette excerpts; PSC treatment is separate and not modelled`},frontier:{value:!1,status:"assumption",source:`PIA s.260(3) puts frontier outside HCT; ${w} ss.65-69 not read. Open question Q6`}}},costPriceRatio:{cap:{value:.65,status:"verified",source:`${m} para 2(1): 65% of gross revenue at the measurement point; royalties, rents and s.263(1)(h) contributions sit outside the cap; excess carries forward, para 2(2)`}},productionAllowance:{tier1PerBbl:{value:8,status:"verified",source:`${m} para 1(2)`},tier2PerBbl:{value:4,status:"verified",source:`${m} para 1(2)`},convertedPerBbl:{value:2.5,status:"verified",source:`${m} para 1(1): converted leases, lower of $2.50 and 20% of the fiscal price, no tiers`},capShareOfPrice:{value:.2,status:"verified",source:`${m} para 1`},tier1CumulativeBbl:{onshore:{value:5e7,status:"verified",source:`${m} para 1(2)(a)`},shallow:{value:1e8,status:"verified",source:`${m} para 1(2)(b)`},deep:{value:3e8,status:"verified",source:`${m} para 1(2)(c)`},frontier:{value:3e8,status:"verified",source:`${m} para 1(2)(c)`}}},hcdt:{rate:{value:.03,status:"verified",source:"PIA s.240(2): 3% of the preceding year's operating expenditure"},deductibleHct:{value:!0,status:"verified",source:"PIA s.257(1): deductible for HCT and CIT; outside the cap (s.263(1)(h), Sixth Schedule para 2(1))"},deductibleCit:{value:!0,status:"verified",source:"PIA s.257(1) and s.302(11)(b)(ii)"}},nddc:{rate:{value:.03,status:"unverified",source:"NDDC Act s.14(2)(b) per original draft: 3% of annual budget. Act not read"},deductibleHct:{value:!0,status:"verified",source:"PIA s.263(1)(h) names the Niger Delta Development Commission; outside the cap"},deductibleCit:{value:!0,status:"assumption",source:"Reading of NTA ss.20-21 by the user: the NDDC contribution is not expressly disallowed in s.21 and can qualify under s.20(1). PIA s.302(11)(b) does not list it. Not confirmed against case law or FIRS practice. Open question Q8"}},cit:{rate:{value:.3,status:"verified",source:`${w}, s.56 (30%, may fall to 25% by presidential order)`}},developmentLevy:{rate:{value:.04,status:"verified",source:`${w}, s.59(1); not levied on HCT profits, s.59(4)`}}};function J(e,a,t){if(a==="frontier")return e*t.frontier.value;if(a==="deep"){let u=Math.min(e,t.deepThresholdBpd.value),n=Math.max(0,e-t.deepThresholdBpd.value);return u*t.deepBelowThresholdRate.value+n*t.deep.value}let l=a==="onshore"?t.onshore.value:t.shallow.value,r=Math.min(e,t.smallTier1Bpd.value),c=Math.min(Math.max(0,e-t.smallTier1Bpd.value),t.smallTier2EndBpd.value-t.smallTier1Bpd.value),s=Math.max(0,e-t.smallTier2EndBpd.value);return r*t.smallTier1Rate.value+c*t.smallTier2Rate.value+s*l}function K(e,a,t){let l=a.indexationPerYear.value,r=l>0?Math.pow(1+l,Math.max(0,t-2020)):1,c=a.floorPrice.value*r,s=a.midPrice.value*r,u=a.highPrice.value*r,n=a.rateAtMid.value,d=a.rateAtHigh.value;return e<=c?0:e<=s?(e-c)/(s-c)*n:e<=u?n+(e-s)/(u-s)*(d-n):d}function V(e,a,t,l,r,c=!1){let s=r.capShareOfPrice.value*t;if(c)return e*Math.min(r.convertedPerBbl.value,s);let u=r.tier1CumulativeBbl[l].value,n=Math.min(r.tier1PerBbl.value,s),d=Math.min(r.tier2PerBbl.value,s),x=Math.max(0,u-a),p=Math.min(e,x),v=e-p;return p*n+v*d}function D(e,a=B){let t=[],l=new Set,r=(i,h,E="")=>(h.status!=="verified"&&!l.has(i)&&(l.add(i),t.push({key:i,status:h.status,source:h.source,note:E})),h.value),c=e.barrelsPerDay*e.daysInYear,s=c*e.fiscalPriceUsd,u=a.royaltyTerrain;Object.keys(u).forEach(i=>r(`royaltyTerrain.${i}`,u[i]));let n=J(e.barrelsPerDay,e.area,u)*e.daysInYear*e.fiscalPriceUsd,d=a.priceRoyalty;Object.keys(d).forEach(i=>r(`priceRoyalty.${i}`,d[i]));let x=e.area==="frontier"?0:K(e.fiscalPriceUsd,d,e.assessmentYear),p=s*x,v=d.additive.value?n+p:Math.max(n,p),b=r("hcdt.rate",a.hcdt.rate)*(e.precedingYearOpexUsd??e.opexUsd),N=r("hcdt.deductibleHct",a.hcdt.deductibleHct),Y=r("hcdt.deductibleCit",a.hcdt.deductibleCit),f=r("nddc.rate",a.nddc.rate)*e.nddcBudgetUsd,_=r("nddc.deductibleHct",a.nddc.deductibleHct),O=r("nddc.deductibleCit",a.nddc.deductibleCit),P=r(`hct.appliesTo.${e.area}`,a.hct.appliesTo[e.area]),y=e.opexUsd+e.capitalAllowanceUsd+(e.cprExcessBroughtForwardUsd??0),A=r("costPriceRatio.cap",a.costPriceRatio.cap)*s,I=Math.min(y,A),k=P&&y>A,q=P?Math.max(0,y-A):0,g=0,$=0,C=0,S=0;if(P){let i=a.productionAllowance;["tier1PerBbl","tier2PerBbl","convertedPerBbl","capShareOfPrice"].forEach(L=>r(`productionAllowance.${L}`,i[L])),r(`productionAllowance.tier1CumulativeBbl.${e.area}`,i.tier1CumulativeBbl[e.area]),g=V(c,e.cumulativeBarrelsBefore,e.fiscalPriceUsd,e.area,i,e.convertedLease??!1);let h=s-v-(N?b:0)-(_?f:0)-I-g-(e.hctLossBroughtForwardUsd??0);$=Math.max(0,h),S=Math.max(0,-h),C=(e.licence==="PML"?r("hct.ratePml",a.hct.ratePml):r("hct.ratePpl",a.hct.ratePpl))*$}let H=s-v-e.opexUsd-e.capitalAllowanceUsd-(Y?b:0)-(O?f:0)-(e.citLossBroughtForwardUsd??0),R=Math.max(0,H),j=Math.max(0,-H),U=a.cit.rate.value*R,F=P?0:a.developmentLevy.rate.value*R,M=v+C+U+F+f,Q=e.capexCashUsd??e.capitalAllowanceUsd,T=s-e.opexUsd-Q,z=T>0?M/T:null,G=T-M-b;return{barrels:c,revenue:s,royaltyTerrain:n,royaltyPrice:p,royaltyTotal:v,hcdt:b,nddc:f,productionAllowance:g,costsBeforeCap:y,costCap:A,costsAllowed:I,costPriceRatioBinding:k,cprExcessCarriedForward:q,hctApplies:P,hctChargeableProfit:$,hctLossCarriedForward:S,hct:C,citBase:R,citLossCarriedForward:j,cit:U,developmentLevy:F,governmentTake:M,preFiscalCashProfit:T,governmentTakeShare:z,companyNetCash:G,flags:t}}globalThis.Engine={computeYear:D,DEFAULT_PARAMS:B};})();</script>
+<script>
+(function(){
+var E=globalThis.Engine, $=function(i){return document.getElementById(i)};
+var PRE={
+ p18:{label:"Ogbele 2018",price:74,bpd:3572.05,opex:13.976,area:"onshore",lic:"PML",allow:13.162,capex:34.58,nddc:16.639,yr:2018,cum:0,conv:true,paid:15.31,paidNote:"royalty $11.64m and cash tax $3.67m"},
+ p17:{label:"Ogbele 2017",price:56,bpd:3955.26,opex:9.7447,area:"onshore",lic:"PML",allow:9.298,capex:"",nddc:0,yr:2017,cum:0,conv:true,paid:10.63,paidNote:"royalty $9.89m and cash tax $0.75m"}};
+var cur=null, edited=false, res=null, snapA=null, lastF=null, lastRev=0, lastTake=0, lastShare=0;
+var AREA_NAMES={onshore:"Onshore",shallow:"Shallow water",deep:"Deep offshore",frontier:"Frontier"};
+function caseLabel(fl){return (AREA_NAMES[fl.area]||fl.area)+", $"+fl.fiscalPriceUsd+"/bbl"}
+var COL=[["Royalty","--s1"],["Hydrocarbon tax","--s2"],["Income tax and development levy","--s3"],["NDDC levy","--s4"],["Costs, HCDT and company","rest"]];
+function m(x,d){d=d==null?1:d;var s=Math.abs(x)/1e6;return (x<0?"-":"")+"$"+s.toFixed(d)+"m"}
+function pct(x){return Math.round(x*100)+"%"}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:0}
+function read(){
+ var bpd=num("bpd");
+ return {area:$("area").value,licence:$("lic").value,barrelsPerDay:bpd,daysInYear:365,fiscalPriceUsd:num("price"),
+  opexUsd:num("opex")*bpd*365,capitalAllowanceUsd:num("allow")*1e6,
+  capexCashUsd:$("capex").value===""?undefined:num("capex")*1e6,
+  nddcBudgetUsd:num("nddc")*1e6,cumulativeBarrelsBefore:num("cum")*1e6,assessmentYear:Math.round(num("yr"))||2026,convertedLease:$("conv").checked};
+}
+function readAt(p){var f=read();f.fiscalPriceUsd=p;return f}
+function crossoverPrice(){
+ var lo=20,hi=150;
+ function diff(p){var res=E.computeYear(readAt(p));return res.companyNetCash-res.governmentTake}
+ var dLo=diff(lo),dHi=diff(hi);
+ if((dLo>=0)===(dHi>=0))return{price:null,companyAhead:dLo>=0};
+ var signLo=dLo>=0;
+ for(var i=0;i<40;i++){var mid=(lo+hi)/2,dMid=diff(mid);if((dMid>=0)===signLo){lo=mid}else{hi=mid}}
+ return{price:(lo+hi)/2,companyAheadBelow:signLo}
+}
+function fill(p){
+ $("price").value=p.price;$("bpd").value=p.bpd;$("opex").value=p.opex;$("area").value=p.area;$("lic").value=p.lic;
+ $("allow").value=p.allow;$("capex").value=p.capex;$("nddc").value=p.nddc;$("yr").value=p.yr;$("cum").value=p.cum;$("conv").checked=p.conv;
+}
+function render(){
+ $("priceO").textContent="$"+num("price");
+ var f=read(), r=E.computeYear(f); res=r;
+ var rev=r.revenue, take=r.governmentTake, share=rev>0?take/rev:0;
+ $("hl").textContent="At $"+f.fiscalPriceUsd+" a barrel, this field's government take is "+pct(share)+" of revenue";
+ $("sub").textContent=m(take)+" of "+m(rev)+" revenue goes to government through royalty, tax and levies. After operating costs, capex and the HCDT contribution, the company keeps "+m(r.companyNetCash)+"."+(cur&&!edited?(cur.capex===""?" Capex is not stated for this field, so the capital allowance stands in for it.":" Capex is an estimate (midpoint of a $25.9m to $43.3m range), so this figure and the share of pre-fiscal profit are indicative. It does not change the government take."):"");
+ var vals=[r.royaltyTotal,r.hct,r.cit+r.developmentLevy,r.nddc];
+ var rest=Math.max(0,rev-take); vals.push(rest);
+ var tot=vals.reduce(function(a,b){return a+b},0)||1;
+ var bar=$("bar"); if(!bar.children.length){COL.forEach(function(c,i){var d=document.createElement("div");d.className="seg"+(c[1]==="rest"?" rest":"");if(c[1]!=="rest")d.style.background="var("+c[1]+")";d.tabIndex=0;d.dataset.i=i;
+  var show=function(){var v=vals_[i];$("tip").textContent=c[0]+": "+m(v,2)+" ("+pct(rev>0?v/rev:0)+" of revenue)"};
+  d.addEventListener("mouseenter",show);d.addEventListener("focus",show);d.addEventListener("click",show);bar.appendChild(d)})}
+ vals_=vals;
+ Array.prototype.forEach.call(bar.children,function(d,i){var w=vals[i]/tot;d.style.flex="0 0 calc("+(w*100)+"% - 2px)";d.textContent=w>0.12?(i<4?pct(vals[i]/(rev||1)):""):""});
+ $("bar").setAttribute("aria-label","Revenue split: "+COL.map(function(c,i){return c[0]+" "+m(vals[i])}).join(", "));
+ var lg=$("legend");lg.innerHTML="";COL.forEach(function(c){var s=document.createElement("span");var w=document.createElement("i");w.className="sw";w.style.background=c[1]==="rest"?"var(--rest)":"var("+c[1]+")";s.appendChild(w);s.appendChild(document.createTextNode(c[0]));lg.appendChild(s)});
+ var st=[];
+ st.push(["Government take",m(take),pct(share)+" of revenue"]);
+ if(r.preFiscalCashProfit>0)st.push(["Share of pre-fiscal profit",pct(take/r.preFiscalCashProfit),"profit before government take: "+m(r.preFiscalCashProfit)]);
+ st.push(["Company net cash",m(r.companyNetCash),"after take and HCDT"]);
+ $("stats").innerHTML=st.map(function(s){return '<div class="stat"><small>'+s[0]+'</small><b>'+s[1]+'</b><small>'+s[2]+'</small></div>'}).join("");
+ var co=crossoverPrice(), companyAheadNow=r.companyNetCash>=take, gl=$("gainlose");
+ if(co.price==null){
+  gl.innerHTML="<b>Who gains, who loses:</b> from $20 to $150 a barrel, at these settings the "+(co.companyAhead?"company keeps":"government takes")+" more throughout &mdash; they do not cross in this range.";
+ }else{
+  var below=co.companyAheadBelow?"company":"government", above=co.companyAheadBelow?"government":"company";
+  gl.innerHTML="<b>Who gains, who loses:</b> below $"+co.price.toFixed(0)+" a barrel the "+below+" keeps more; above it, the "+above+" does. At today's $"+f.fiscalPriceUsd+", the "+(companyAheadNow?"company":"government")+" is ahead.";
+ }
+ var cp=$("compare");
+ if(snapA){
+  cp.hidden=false;
+  var dTake=take-snapA.result.governmentTake, dNet=r.companyNetCash-snapA.result.companyNetCash;
+  function crow(label,av,bv){return '<div class="comparerow2"><span class="cl">'+label+'</span><span class="cv">'+av+'</span><span class="cv">'+bv+'</span></div>'}
+  cp.innerHTML='<div class="comparehead"><span></span><b>Case A: '+caseLabel(snapA.field)+'</b><b>Case B (now): '+caseLabel(f)+'</b></div>'+
+   crow("Government take", m(snapA.result.governmentTake), m(take))+
+   crow("Share of revenue", pct(snapA.result.revenue>0?snapA.result.governmentTake/snapA.result.revenue:0), pct(share))+
+   crow("Company net cash", m(snapA.result.companyNetCash), m(r.companyNetCash))+
+   '<p class="comparediff">Case B takes '+m(Math.abs(dTake),1)+' '+(dTake>=0?"more":"less")+' for government, and '+m(Math.abs(dNet),1)+' '+(dNet>=0?"more":"less")+' for the company, than Case A.</p>';
+ }else{
+  cp.hidden=true;
+ }
+ var rows=[["Royalty",r.royaltyTotal],["Hydrocarbon tax",r.hct],["Company income tax",r.cit],["Development levy",r.developmentLevy],["NDDC levy",r.nddc]];
+ $("tbl").innerHTML='<table><thead><tr><th>Item</th><th class="n">$m</th><th class="n">% of revenue</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+x[0]+'</td><td class="n">'+(x[1]/1e6).toFixed(2)+'</td><td class="n">'+(rev>0?(x[1]/rev*100).toFixed(1):"0.0")+'%</td></tr>'}).join("")+
+  '<tr class="tot"><td>Total government take</td><td class="n">'+(take/1e6).toFixed(2)+'</td><td class="n">'+(share*100).toFixed(1)+'%</td></tr>'+
+  '<tr><td>HCDT contribution (not in take)</td><td class="n">'+(r.hcdt/1e6).toFixed(2)+'</td><td class="n">'+(rev>0?(r.hcdt/rev*100).toFixed(1):"0.0")+'%</td></tr>'+
+  '<tr><td>Company net cash</td><td class="n">'+(r.companyNetCash/1e6).toFixed(2)+'</td><td class="n">'+(rev>0?(r.companyNetCash/rev*100).toFixed(1):"0.0")+'%</td></tr></tbody></table>';
+ var c=$("cmp");
+ if(cur&&!edited){c.hidden=false;c.textContent="For comparison, the annual report shows "+cur.label.replace("Ogbele ","")+" payments of about $"+cur.paid.toFixed(1)+"m ("+cur.paidNote+"). This is a what-if: the PIA did not apply in that year, so the gap is not evidence that the PIA is heavier. It is the size of what this simplified model cannot explain."}else c.hidden=true;
+ var an=$("areanote");
+ if(f.area==="deep"||f.area==="frontier"){an.hidden=false;an.textContent=(f.area==="deep"?"Deep offshore: ":"Frontier: ")+"licence terms only. Production sharing contracts are a separate regime and are not modelled here."}else an.hidden=true;
+ $("flags").innerHTML=r.flags.length?r.flags.map(function(g){return '<div class="flag"><span class="chip '+g.status+'">'+g.status+'</span><span class="mono">'+g.key+'</span><br>'+esc(g.source)+'</div>'}).join(""):"All parameters used are verified.";
+ lastF=f;lastRev=rev;lastTake=take;lastShare=share;
+}
+var vals_=[];
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function buildSummary(){
+ var r=res,f=lastF,lines=[];
+ lines.push("Barrel to Budget — "+caseLabel(f));
+ lines.push($("hl").textContent);
+ lines.push("");
+ lines.push("Government take: "+m(r.governmentTake)+" ("+pct(lastShare)+" of revenue)");
+ if(r.preFiscalCashProfit>0)lines.push("Share of pre-fiscal profit: "+pct(r.governmentTake/r.preFiscalCashProfit));
+ lines.push("Company net cash: "+m(r.companyNetCash));
+ lines.push("");
+ lines.push("Royalty: "+m(r.royaltyTotal));
+ lines.push("Hydrocarbon tax: "+m(r.hct));
+ lines.push("Company income tax: "+m(r.cit));
+ lines.push("Development levy: "+m(r.developmentLevy));
+ lines.push("NDDC levy: "+m(r.nddc));
+ var glText=$("gainlose").textContent;
+ if(glText){lines.push("");lines.push(glText)}
+ if(snapA){
+  lines.push("");
+  lines.push("Case A ("+caseLabel(snapA.field)+"): take "+m(snapA.result.governmentTake)+", company net cash "+m(snapA.result.companyNetCash));
+  lines.push("Case B ("+caseLabel(f)+", now): take "+m(r.governmentTake)+", company net cash "+m(r.companyNetCash));
+ }
+ lines.push("");
+ lines.push("Not tax or legal advice. Model: Petroleum Industry Act 2021 and the Nigeria Tax Act 2025.");
+ return lines.join("\n");
+}
+function load(k){cur=PRE[k];edited=false;fill(cur);$("p18").setAttribute("aria-pressed",k==="p18");$("p17").setAttribute("aria-pressed",k==="p17");$("p18").className=k==="p18"?"primary":"";$("p17").className=k==="p17"?"primary":"";render()}
+$("p18").onclick=function(){load("p18")};$("p17").onclick=function(){load("p17")};
+["price","bpd","opex","area","lic","allow","capex","nddc","yr","cum","conv"].forEach(function(id){$(id).addEventListener("input",function(){edited=true;render()});$(id).addEventListener("change",function(){edited=true;render()})});
+$("tv").onclick=function(){var on=$("tbl").hidden;$("tbl").hidden=!on;$("tv").setAttribute("aria-pressed",on);$("tv").textContent=on?"Hide table":"View as table"};
+$("snap").onclick=function(){
+ if(snapA){snapA=null;$("snap").textContent="Save this as Case A, to compare"}
+ else{snapA={field:read(),result:E.computeYear(read())};$("snap").textContent="Clear comparison"}
+ render();
+};
+$("copySum").onclick=function(){
+ var text=buildSummary(), btn=$("copySum"), ok=function(){btn.textContent="Copied!";setTimeout(function(){btn.textContent="Copy one-page summary"},1500)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok).catch(function(){fallbackCopy(text,ok)})}
+ else{fallbackCopy(text,ok)}
+};
+function fallbackCopy(text,done){
+ var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();
+ try{document.execCommand("copy")}catch(e){}
+ document.body.removeChild(ta);done();
+}
+$("printSum").onclick=function(){
+ var det=document.querySelector("#out details");if(det)det.open=true;
+ window.print();
+};
+window.__probe=function(){return {hl:$("hl").textContent,take:res.governmentTake,share:res.governmentTakeShare}};
+load("p18");
+})();
+(function(){
+  document.addEventListener("click", function(e){
+    var b = e.target.closest(".infobtn");
+    Array.prototype.forEach.call(document.querySelectorAll('.infobtn[aria-expanded="true"]'), function(open){
+      if (open !== b) { open.setAttribute("aria-expanded","false"); open.nextElementSibling.hidden = true; }
+    });
+    if (!b) return;
+    var pop = b.nextElementSibling;
+    var isOpen = b.getAttribute("aria-expanded") === "true";
+    b.setAttribute("aria-expanded", String(!isOpen));
+    pop.hidden = isOpen;
+  });
+})();
+</script></body></html>

@@ -1,0 +1,223 @@
+import { describe, expect, it } from "vitest";
+import { computeYear, priceRoyaltyRate, productionAllowanceUsd, royaltyBarrelsPerDay } from "../src/engine";
+import { DEFAULT_PARAMS } from "../src/params";
+import type { FieldYear } from "../src/types";
+
+/**
+ * Expected numbers come from docs/hand-calculation.md, worked out by hand and cross-checked
+ * with a separate script that does not import the engine. They are not copied from engine output.
+ */
+const toyField = (overrides: Partial<FieldYear> = {}): FieldYear => ({
+  area: "onshore",
+  licence: "PML",
+  barrelsPerDay: 20_000,
+  daysInYear: 365,
+  fiscalPriceUsd: 70,
+  opexUsd: 87_600_000, // $12/bbl
+  capitalAllowanceUsd: 60_000_000,
+  nddcBudgetUsd: 150_000_000,
+  cumulativeBarrelsBefore: 0,
+  assessmentYear: 2026,
+  ...overrides,
+});
+
+const T = DEFAULT_PARAMS.royaltyTerrain;
+
+/**
+ * The hand calculation in docs/hand-calculation.md assumes the NDDC levy is NOT deductible for company income tax.
+ * The model default now assumes it is (reading of NTA ss.20-21), so the hand-calculation cases pin the old basis.
+ */
+const HAND_PARAMS = {
+  ...DEFAULT_PARAMS,
+  nddc: { ...DEFAULT_PARAMS.nddc, deductibleCit: { ...DEFAULT_PARAMS.nddc.deductibleCit, value: false } },
+};
+
+describe("royalty on production (Seventh Schedule para 10)", () => {
+  it.each([
+    ["onshore", 3_000, 150], // 3,000 x 5%
+    ["onshore", 8_000, 475], // 5,000 x 5% + 3,000 x 7.5%
+    ["onshore", 20_000, 2_125], // 250 + 375 + 10,000 x 15%
+    ["shallow", 20_000, 1_875], // 250 + 375 + 10,000 x 12.5%
+    ["deep", 40_000, 2_000], // 5% up to 50,000
+    ["deep", 80_000, 4_750], // 50,000 x 5% + 30,000 x 7.5%
+    ["frontier", 20_000, 1_500], // flat 7.5%
+  ] as const)("%s at %d bopd pays %d barrels a day", (area, bpd, expected) => {
+    expect(royaltyBarrelsPerDay(bpd, area, T)).toBeCloseTo(expected, 10);
+  });
+});
+
+describe("price royalty (para 11)", () => {
+  it.each([
+    [40, 0],
+    [50, 0],
+    [75, 0.025], // the Act's own example, 2020
+    [100, 0.05],
+    [125, 0.075],
+    [150, 0.1],
+    [200, 0.1],
+  ])("in 2020 at $%d/bbl the rate is %d", (price, rate) => {
+    expect(priceRoyaltyRate(price, DEFAULT_PARAMS.priceRoyalty, 2020)).toBeCloseTo(rate, 10);
+  });
+
+  it("raises the benchmarks 2% a year from 2021", () => {
+    // 2021: floor 51, mid 102. At $75: (75 - 51) / (102 - 51) x 5%
+    expect(priceRoyaltyRate(75, DEFAULT_PARAMS.priceRoyalty, 2021)).toBeCloseTo((24 / 51) * 0.05, 10);
+  });
+
+  it("is 1.2158% at $70 in 2026", () => {
+    // floor 50 x 1.02^6 = 56.3081, mid = 112.6162
+    expect(priceRoyaltyRate(70, DEFAULT_PARAMS.priceRoyalty, 2026)).toBeCloseTo(0.012158, 6);
+  });
+});
+
+describe("production allowance (Sixth Schedule para 1)", () => {
+  it("uses the tier-1 amount while inside the cumulative limit", () => {
+    expect(productionAllowanceUsd(7_300_000, 0, 70, "onshore", DEFAULT_PARAMS.productionAllowance)).toBe(58_400_000);
+  });
+
+  it("splits barrels across the onshore boundary at 50m", () => {
+    // 2m x $8 + 5.3m x $4
+    expect(productionAllowanceUsd(7_300_000, 48_000_000, 70, "onshore", DEFAULT_PARAMS.productionAllowance)).toBe(37_200_000);
+  });
+
+  it("splits barrels across the deep offshore boundary at 300m", () => {
+    expect(productionAllowanceUsd(7_300_000, 298_000_000, 70, "deep", DEFAULT_PARAMS.productionAllowance)).toBe(37_200_000);
+  });
+
+  it("is limited to 20% of the fiscal price when that is lower", () => {
+    expect(productionAllowanceUsd(7_300_000, 0, 25, "onshore", DEFAULT_PARAMS.productionAllowance)).toBe(36_500_000);
+  });
+
+  it("converted leases get $2.50 with no tiers, or 20% of the price if lower", () => {
+    expect(productionAllowanceUsd(7_300_000, 0, 70, "onshore", DEFAULT_PARAMS.productionAllowance, true)).toBe(18_250_000);
+    expect(productionAllowanceUsd(7_300_000, 0, 10, "onshore", DEFAULT_PARAMS.productionAllowance, true)).toBe(14_600_000);
+  });
+});
+
+describe("toy field A: $70, cost-price cap not binding", () => {
+  const r = computeYear(toyField(), HAND_PARAMS);
+
+  it("revenue and royalty", () => {
+    expect(r.barrels).toBe(7_300_000);
+    expect(r.revenue).toBe(511_000_000);
+    expect(r.royaltyTerrain).toBeCloseTo(54_293_750, 2);
+    expect(r.royaltyPrice).toBeCloseTo(6_212_736.3408, 2);
+    expect(r.royaltyTotal).toBeCloseTo(60_506_486.3408, 2);
+  });
+
+  it("levies on spend", () => {
+    expect(r.hcdt).toBeCloseTo(2_628_000, 2);
+    expect(r.nddc).toBeCloseTo(4_500_000, 2);
+  });
+
+  it("the cap covers only opex and capital allowance, and does not bind", () => {
+    expect(r.costsBeforeCap).toBeCloseTo(147_600_000, 2);
+    expect(r.costCap).toBeCloseTo(332_150_000, 2);
+    expect(r.costPriceRatioBinding).toBe(false);
+    expect(r.cprExcessCarriedForward).toBe(0);
+  });
+
+  it("hydrocarbon tax", () => {
+    expect(r.productionAllowance).toBeCloseTo(58_400_000, 2);
+    expect(r.hctChargeableProfit).toBeCloseTo(237_365_513.6592, 2);
+    expect(r.hct).toBeCloseTo(71_209_654.09776, 2);
+  });
+
+  it("company income tax, no development levy on HCT profits", () => {
+    expect(r.citBase).toBeCloseTo(300_265_513.6592, 2);
+    expect(r.cit).toBeCloseTo(90_079_654.09776, 2);
+    expect(r.developmentLevy).toBe(0);
+  });
+
+  it("government take and company return", () => {
+    expect(r.governmentTake).toBeCloseTo(226_295_794.53632, 2);
+    expect(r.preFiscalCashProfit).toBeCloseTo(363_400_000, 2);
+    expect(r.governmentTakeShare).toBeCloseTo(0.622718, 5);
+    expect(r.companyNetCash).toBeCloseTo(134_476_205.46368, 2);
+  });
+
+  it("reconciles: everything paid plus company net equals pre-fiscal profit", () => {
+    expect(r.governmentTake + r.hcdt + r.companyNetCash).toBeCloseTo(r.preFiscalCashProfit, 2);
+  });
+});
+
+describe("toy field B: $25, cost-price cap binding", () => {
+  const r = computeYear(toyField({ fiscalPriceUsd: 25 }), HAND_PARAMS);
+
+  it("caps opex plus capital allowance at 65% of revenue and carries the excess forward", () => {
+    expect(r.revenue).toBe(182_500_000);
+    expect(r.costsBeforeCap).toBeCloseTo(147_600_000, 2);
+    expect(r.costCap).toBeCloseTo(118_625_000, 2);
+    expect(r.costsAllowed).toBeCloseTo(118_625_000, 2);
+    expect(r.costPriceRatioBinding).toBe(true);
+    expect(r.cprExcessCarriedForward).toBeCloseTo(28_975_000, 2);
+  });
+
+  it("has no price royalty below the indexed floor", () => {
+    expect(r.royaltyPrice).toBe(0);
+    expect(r.royaltyTotal).toBeCloseTo(19_390_625, 2);
+  });
+
+  it("taxes", () => {
+    expect(r.productionAllowance).toBeCloseTo(36_500_000, 2);
+    expect(r.hctChargeableProfit).toBeCloseTo(856_375, 2);
+    expect(r.hct).toBeCloseTo(256_912.5, 2);
+    expect(r.citBase).toBeCloseTo(12_881_375, 2);
+    expect(r.cit).toBeCloseTo(3_864_412.5, 2);
+  });
+
+  it("government take is most of the pre-fiscal profit but the company stays positive", () => {
+    expect(r.governmentTake).toBeCloseTo(28_011_950, 2);
+    expect(r.governmentTakeShare).toBeCloseTo(0.802635, 5);
+    expect(r.companyNetCash).toBeCloseTo(4_260_050, 2);
+  });
+});
+
+describe("cost-price excess carried forward", () => {
+  it("allows last year's excess this year, when there is room under the cap", () => {
+    const r = computeYear(toyField({ cprExcessBroughtForwardUsd: 28_975_000 }));
+    expect(r.costsBeforeCap).toBeCloseTo(176_575_000, 2);
+    expect(r.costPriceRatioBinding).toBe(false);
+    // Chargeable profit falls by the 28.975m extra deduction
+    expect(r.hctChargeableProfit).toBeCloseTo(237_365_513.6592 - 28_975_000, 2);
+  });
+});
+
+describe("area rules and transparency", () => {
+  it("deep offshore: 5% royalty up to 50,000 bopd, and HCT applies (NTA s.65(1))", () => {
+    const r = computeYear(toyField({ area: "deep" }));
+    expect(r.royaltyTerrain).toBeCloseTo(25_550_000, 2); // 1,000 bbl/day x 365 x $70
+    expect(r.hctApplies).toBe(true);
+    expect(r.hct).toBeGreaterThan(0);
+  });
+
+  it("frontier pays no price royalty", () => {
+    const r = computeYear(toyField({ area: "frontier", fiscalPriceUsd: 120 }));
+    expect(r.royaltyPrice).toBe(0);
+    expect(r.royaltyTerrain).toBeCloseTo(1_500 * 365 * 120, 2);
+  });
+
+  it("flags only the inputs that are not verified, and none that are", () => {
+    const r = computeYear(toyField());
+    const keys = r.flags.map((f) => f.key);
+    expect(r.flags.every((f) => f.status !== "verified")).toBe(true);
+    expect(keys).toContain("nddc.rate");
+    expect(keys).toContain("nddc.deductibleCit");
+    expect(keys).not.toContain("costPriceRatio.cap");
+    expect(keys).not.toContain("royaltyTerrain.onshore");
+  });
+
+  it("no longer flags deep offshore HCT as an assumption (verified, NTA s.65(1))", () => {
+    const r = computeYear(toyField({ area: "deep" }));
+    expect(r.flags.map((f) => f.key)).not.toContain("hct.appliesTo.deep");
+  });
+});
+
+describe("NDDC deductibility for company income tax (assumption, NTA ss.20-21 reading)", () => {
+  it("default: NDDC is deducted, so CIT base falls by the NDDC and take falls by 30% of it", () => {
+    const hand = computeYear(toyField(), HAND_PARAMS);
+    const dflt = computeYear(toyField());
+    expect(hand.citBase - dflt.citBase).toBeCloseTo(4_500_000, 2); // 3% x $150m
+    expect(hand.governmentTake - dflt.governmentTake).toBeCloseTo(0.3 * 4_500_000, 2);
+  });
+});

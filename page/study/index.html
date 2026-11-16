@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Barrel to Budget Study Guide</title>
+<style>
+:root{--bg:#fbfbfa;--surface:#fff;--ink:#15191d;--ink2:#4a5057;--rule:#e3e5e7;--acc:#5b5bd6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101316;--surface:#181c20;--ink:#eceef0;--ink2:#b4bac0;--rule:#2b3036;--acc:#8b8bf0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101316;--surface:#181c20;--ink:#eceef0;--ink2:#b4bac0;--rule:#2b3036;--acc:#8b8bf0;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,sans-serif;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:70ch;margin:0 auto}
+h1{font-size:30px;line-height:1.15;text-wrap:balance;margin:0 0 8px}
+h2{font-size:22px;margin:40px 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:20px 0 4px}
+p,li{color:var(--ink2)} p{margin:8px 0} ul{padding-left:20px}
+b,strong{color:var(--ink)}
+.say{border-left:3px solid var(--acc);padding:2px 0 2px 14px;margin:14px 0;color:var(--ink)}
+.box{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px} th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink2)} th{color:var(--ink)}
+.tw{overflow-x:auto}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:12px 0 0} nav a{color:var(--acc)}
+.num{font-family:ui-monospace,monospace}
+</style></head><body><main>
+<h1>Barrel to Budget: study guide</h1>
+<p>Read it in order. Each section ends with the line to say aloud. Cover the text and say it back before moving on.</p>
+<nav><a href="#s1">1 Question</a><a href="#s2">2 The layers</a><a href="#s3">3 Numbers</a><a href="#s4">4 The model</a><a href="#s5">5 Break-even</a><a href="#s6">6 Ogbele</a><a href="#s7">7 Data</a><a href="#s8">8 Assumptions</a><a href="#s9">9 Limits</a><a href="#s10">10 Changed my mind</a><a href="#s11">11 Questions</a></nav>
+
+<h2 id="s1">1. The question</h2>
+<p>Oil was 73.9% of Nigeria's federally collected revenue in 2010 and 25.8% in 2024 (Quartus Economics via ThisDay). The project asks: <b>how much of an oil field's money does the government take under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025, and how does that change with the oil price?</b></p>
+<div class="say">Say: "I wanted to know how much of a barrel the government really takes, and how that moves with the price."</div>
+
+<h2 id="s2">2. The layers, in the order a barrel is taxed</h2>
+<ol>
+<li><b>Royalty</b>: charged on production, before any profit. Two parts, added together: by production tranche, and by price.</li>
+<li><b>Levies on spend</b>: the 3% HCDT contribution (host communities) and the NDDC levy (3% of annual budget, rate unverified).</li>
+<li><b>Hydrocarbon tax (HCT)</b>: 30% on a petroleum mining lease (PML), 15% on a petroleum prospecting licence (PPL). Costs are capped.</li>
+<li><b>Company income tax (CIT)</b>: 30%, plus a 4% development levy where HCT does not apply. HCT is not deductible for CIT.</li>
+<li><b>Company net cash</b>: what is left after all of it.</li>
+</ol>
+<p><b>Government take</b> in the model = royalty + HCT + CIT + development levy + NDDC. The HCDT is counted separately, so the Ogbele preset reproduces $40.81m.</p>
+<div class="say">Say: "Royalty comes first, on the barrel, before profit. Then hydrocarbon tax and income tax on profit. That order is why the government is paid before the company is."</div>
+
+<h2 id="s3">3. The numbers to know cold</h2>
+<div class="tw"><table>
+<tr><th>Rule</th><th>Value</th></tr>
+<tr><td>Onshore royalty by tranche</td><td>5% on the first 5,000 barrels a day, 7.5% on the next 5,000, 15% above 10,000. Shallow water 12.5% above 10,000.</td></tr>
+<tr><td>Deep offshore royalty</td><td>5% up to 50,000 barrels a day, then 7.5%</td></tr>
+<tr><td>Worked example</td><td>20,000 bopd onshore: 250 + 375 + 1,500 = 2,125 barrels a day, an average of 10.625%</td></tr>
+<tr><td>Price royalty</td><td>0% at or below $50, 5% at $100, 10% at $150, straight line between. Those are 2020 benchmarks, rising 2% a year from 2021. None for frontier acreage.</td></tr>
+<tr><td>HCT rate</td><td>30% PML, 15% PPL</td></tr>
+<tr><td>Cost-price cap</td><td>Operating costs, capital allowances and carried-forward excess together can be at most 65% of gross revenue. Excess carries forward. Royalty, HCDT, rents and NDDC sit outside the cap.</td></tr>
+<tr><td>Cap example</td><td>Revenue $100, costs $90: deduct $65, carry $25 forward, still subject to the 65% cap later</td></tr>
+<tr><td>Production allowance</td><td>Per barrel, the lower of $8 and 20% of the price for the first 50m barrels onshore, then $4. Converted leases: $2.50.</td></tr>
+<tr><td>CIT and levy</td><td>CIT 30%. Development levy 4%, not charged on HCT profits.</td></tr>
+<tr><td>Deepwater HCT</td><td>Applies. NTA s.65(1) names deep offshore and s.65(4) keeps only the frontier exemption. The PIA s.260(3) had excluded it.</td></tr>
+</table></div>
+<div class="say">Say: "The cap stops a company deducting more than 65% of revenue, so at least 35% is always exposed to tax."</div>
+
+<h2 id="s4">4. The model</h2>
+<ul>
+<li>A TypeScript engine. Input: area, licence, barrels a day, price, operating cost, capital allowance, NDDC budget, assessment year, cumulative barrels, converted lease.</li>
+<li>Output: royalty (terrain and price), HCT, CIT, levy, NDDC, government take, share of pre-fiscal profit, company net cash, and a list of flags.</li>
+<li><b>Status system</b>: every rate is verified, unverified or assumption, and any result that relies on a non-verified one says so.</li>
+<li><b>Checks</b>: 46 tests. Two toy fields worked by hand, and an independent Python re-calculation of a full field life.</li>
+<li>Three illustrative fields (onshore, shallow, deepwater) run over a life at prices from $10 to $150.</li>
+</ul>
+<div class="say">Say: "Every number carries a label saying how sure I am, and the tests check it against my hand calculations."</div>
+
+<h2 id="s5">5. Finding 1: the government is paid first</h2>
+<p>An onshore field needs about <b>$23</b> a barrel to earn its capital back, but the company needs about <b>$28</b>. The gap is the premium the regime adds: <b>+$5 onshore, +$10 shallow, +$11 deepwater</b> (deepwater: the field needs about $40, the company about $50).</p>
+<p>Why: royalty is on production, not profit, so it is owed even when the field makes no money.</p>
+<div class="say">Say: "The field breaks even at $23, but the company needs $28, because royalty is due before profit."</div>
+
+<h2 id="s6">6. Finding 2: Ogbele, 2018 and 2017</h2>
+<p>Ogbele is operated by NDPR, a subsidiary of Aradel. I ran it through the calculator with figures from Aradel's 2018 annual report.</p>
+<div class="tw"><table>
+<tr><th></th><th>2018</th><th>2017</th></tr>
+<tr><td>Price (reported)</td><td>$74</td><td>$56</td></tr>
+<tr><td>Revenue</td><td>$96.5m</td><td>$80.8m</td></tr>
+<tr><td>What-if take</td><td>$40.8m (42%)</td><td>$35.0m (43%)</td></tr>
+<tr><td>Of which royalty / HCT / CIT</td><td>7.1 / 16.1 / 17.1</td><td>4.5 / 14.7 / 15.8</td></tr>
+<tr><td>Reported paid</td><td>$15.3m</td><td>$10.6m</td></tr>
+<tr><td>Ratio</td><td>2.7x</td><td>3.3x</td></tr>
+</table></div>
+<p><b>The one sentence to get right:</b> this is a comparison, not a validation. The PIA did not apply in 2017 or 2018. The old regime had different rates, incentives and loss carry-forwards, and the report shows billions of naira of incentives and losses. So the gap is not evidence that the PIA is heavier. It is the size of what the simplified model cannot explain.</p>
+<p>Sensitivities for 2018: 1.2m barrels sold, take $36.1m. Not a converted lease, $38.7m. Operating cost up 50%, $35.2m.</p>
+<div class="say">Say: "It's a what-if, not a test. The PIA didn't exist then, so the gap shows how much my simplified model leaves out."</div>
+
+<h2 id="s7">7. The data</h2>
+<ul>
+<li>A company and government payments table (EITI/NEITI style), 1999 to 2021, 6,018 cleaned rows, pre-PIA.</li>
+<li>Usable years: <b>2017, 2018, 2021</b>. 2019 is broken by a naira conversion error, 2020 has no rows, 2014 petroleum profit tax is missing.</li>
+<li>Findings from the EDA: company payments of $284.5bn in total, of which PPT is 53.8% and royalty 26.5%. In 2018, 65 entities paid and the top five paid 52.9% of $16.61bn. Mobil appears under six spellings, which had to be cleaned.</li>
+<li>Pandas ideas used: groupby, unstack, pivot_table and boolean masks.</li>
+<li>Excel ideas: SUMIFS adds all matching rows, XLOOKUP returns the first match. ROUND fixes hidden-decimal differences like the 0.0025 gap.</li>
+</ul>
+<div class="say">Say: "Only three years were clean enough to use, and I said so instead of filling the gaps."</div>
+
+<h2 id="s8">8. What I assumed</h2>
+<ul>
+<li>Prices are the company's reported realised prices. Barrels are worked out from revenue divided by price.</li>
+<li>Exchange rate N305 to $1 in both years (the 2017 rate is assumed).</li>
+<li>Costs allocated to oil by its share of group revenue (75% in 2018, 73% in 2017). Depreciation stands in for capital allowances.</li>
+<li>Converted lease, so a $2.50 production allowance.</li>
+<li>NDDC deductible for both HCT and CIT. My reading: s.21 does not expressly disallow it, and s.20(1) can allow it. It moves the take by about 0.6%.</li>
+<li>Capex is an estimate (about $25.9m to $43.3m range). It does not change the government take.</li>
+</ul>
+
+<h2 id="s9">9. Limits, said before anyone asks</h2>
+<ul>
+<li><b>Production sharing contracts are not modelled.</b> Deepwater results cover licences only.</li>
+<li>The 2018 report says 1.2m barrels sold but revenue / price gives 1.30m. The two are not reconciled.</li>
+<li>The payments table shows $60.3m of NDPR company income tax for 2018. The report does not support it and I could not explain it.</li>
+<li>Payments-table royalty is below the report's royalty line. Cause not established.</li>
+<li>Ogbele-only capex is not stated. The NDDC 3% rate is unverified.</li>
+</ul>
+<div class="say">Say: "These are the five things I haven't resolved, and I list them rather than hide them."</div>
+
+<h2 id="s10">10. What changed my mind</h2>
+<p>I first assumed deepwater pays no hydrocarbon tax, following the PIA s.260(3). Then I read the Nigeria Tax Act: s.65(1) names deep offshore and s.65(4) keeps only the frontier exemption. I changed the model, and the price a deepwater company needs to break even rose to about $50.</p>
+<div class="say">Say: "I got it wrong at first, read the newer Act, and changed the model."</div>
+
+<h2 id="s11">11. Questions to expect, and the answer</h2>
+<h3>Why is your number three times what they paid?</h3>
+<p>Because the PIA did not apply then. It is a what-if, and the gap is what my model leaves out: old rates, incentives and carried-forward losses.</p>
+<h3>How do you know the model is right?</h3>
+<p>I do not claim it is validated. 46 tests check it against hand calculations and an independent script, and every rate is labelled by how sure I am.</p>
+<h3>What would you do with more time?</h3>
+<p>Break the gap into regime, price, volume and costs, and add production sharing contracts for deepwater.</p>
+<h3>What is the most important finding?</h3>
+<p>The company needs a higher price than the field's costs to break even, because royalty is paid before profit.</p>
+<h3>Which assumption matters most?</h3>
+<p>The 65% cap and the exchange rate. NDDC and capex matter far less. NDDC moves the take by about 0.6%, and capex does not move it at all.</p>
+<h3>Why should I trust a student's model?</h3>
+<p>You should not trust it blindly. It shows its working, labels its doubts and lists what is unresolved.</p>
+</main></body></html>

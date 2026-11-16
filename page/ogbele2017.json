@@ -1,0 +1,181 @@
+{
+ "actual": {
+  "fx": 305,
+  "oilShare": 0.7298716044836755,
+  "opexOil": 14068205.77879488,
+  "allowanceProxy": 9297934.876427012,
+  "capexLow": 0,
+  "capexHigh": 39904993.44262295,
+  "reportBased": {
+   "royalty": 9886518.032786885,
+   "cashTax": 745714.7540983607,
+   "nddc": 0,
+   "total": 10632232.786885247
+  },
+  "dataBased": {
+   "royalty": 4273923,
+   "ppt": 0,
+   "cit": 0,
+   "nddc": 0,
+   "total": 4273923
+  }
+ },
+ "scenarios": [
+  {
+   "name": "Base",
+   "revenueUsd": 80845580.32786885,
+   "barrels": 1443671.0772833724,
+   "bpd": 3955.263225433897,
+   "royaltyTerrain": 4042279.016393443,
+   "royaltyPrice": 485073.4819672131,
+   "royaltyTotal": 4527352.498360656,
+   "hcdt": 422046.1733638464,
+   "nddc": 0,
+   "productionAllowance": 3609177.693208431,
+   "costsAllowed": 23366140.65522189,
+   "hctProfit": 48920863.30771401,
+   "hct": 14676258.992314203,
+   "citBase": 52530041.00092245,
+   "cit": 15759012.300276734,
+   "take": 34962623.790951595,
+   "takeShareOfRevenue": 0.4324617826869552,
+   "preFiscalCashProfit": 26872381.10645102,
+   "takeShareOfPreFiscal": 1.301061623547696,
+   "companyNetCash": -8512288.85786442,
+   "flags": [
+    "nddc.rate",
+    "nddc.deductibleCit"
+   ]
+  },
+  {
+   "name": "Not a converted lease",
+   "revenueUsd": 80845580.32786885,
+   "barrels": 1443671.0772833724,
+   "bpd": 3955.263225433897,
+   "royaltyTerrain": 4042279.016393443,
+   "royaltyPrice": 485073.4819672131,
+   "royaltyTotal": 4527352.498360656,
+   "hcdt": 422046.1733638464,
+   "nddc": 0,
+   "productionAllowance": 11549368.61826698,
+   "costsAllowed": 23366140.65522189,
+   "hctProfit": 40980672.382655464,
+   "hct": 12294201.714796638,
+   "citBase": 52530041.00092245,
+   "cit": 15759012.300276734,
+   "take": 32580566.51343403,
+   "takeShareOfRevenue": 0.40299749697266946,
+   "preFiscalCashProfit": 26872381.10645102,
+   "takeShareOfPreFiscal": 1.2124182961074743,
+   "companyNetCash": -6130231.580346857,
+   "flags": [
+    "nddc.rate",
+    "nddc.deductibleCit"
+   ]
+  },
+  {
+   "name": "Reported 1.4m bbl sold at $56",
+   "revenueUsd": 78400000,
+   "barrels": 1400000,
+   "bpd": 3835.6164383561645,
+   "royaltyTerrain": 3920000,
+   "royaltyPrice": 470400,
+   "royaltyTotal": 4390400,
+   "hcdt": 422046.1733638464,
+   "nddc": 0,
+   "productionAllowance": 3500000,
+   "costsAllowed": 23366140.65522189,
+   "hctProfit": 46721413.171414256,
+   "hct": 14016423.951424276,
+   "citBase": 50221413.17141426,
+   "cit": 15066423.951424278,
+   "take": 33473247.902848557,
+   "takeShareOfRevenue": 0.42695469263837443,
+   "preFiscalCashProfit": 24426800.77858217,
+   "takeShareOfPreFiscal": 1.3703492408305251,
+   "companyNetCash": -9468493.297630232,
+   "flags": [
+    "nddc.rate",
+    "nddc.deductibleCit"
+   ]
+  },
+  {
+   "name": "Price $45",
+   "revenueUsd": 80845580.32786885,
+   "barrels": 1796568.451730419,
+   "bpd": 4922.105347206627,
+   "royaltyTerrain": 4042279.0163934426,
+   "royaltyPrice": 0,
+   "royaltyTotal": 4042279.0163934426,
+   "hcdt": 422046.1733638464,
+   "nddc": 0,
+   "productionAllowance": 4491421.129326046,
+   "costsAllowed": 23366140.65522189,
+   "hctProfit": 48523693.35356362,
+   "hct": 14557108.006069086,
+   "citBase": 53015114.482889675,
+   "cit": 15904534.344866902,
+   "take": 34503921.36732943,
+   "takeShareOfRevenue": 0.42678797316314576,
+   "preFiscalCashProfit": 26872381.10645102,
+   "takeShareOfPreFiscal": 1.2839919629990055,
+   "companyNetCash": -8053586.434242261,
+   "flags": [
+    "nddc.rate",
+    "nddc.deductibleCit"
+   ]
+  },
+  {
+   "name": "Price $65",
+   "revenueUsd": 80845580.32786885,
+   "barrels": 1243778.15889029,
+   "bpd": 3407.6113942199727,
+   "royaltyTerrain": 4042279.016393443,
+   "royaltyPrice": 1212683.7049180327,
+   "royaltyTotal": 5254962.721311476,
+   "hcdt": 422046.1733638464,
+   "nddc": 0,
+   "productionAllowance": 3109445.397225725,
+   "costsAllowed": 23366140.65522189,
+   "hctProfit": 48692985.3807459,
+   "hct": 14607895.61422377,
+   "citBase": 51802430.77797163,
+   "cit": 15540729.23339149,
+   "take": 35403587.56892674,
+   "takeShareOfRevenue": 0.43791617829135077,
+   "preFiscalCashProfit": 26872381.10645102,
+   "takeShareOfPreFiscal": 1.3174711771420846,
+   "companyNetCash": -8953252.635839563,
+   "flags": [
+    "nddc.rate",
+    "nddc.deductibleCit"
+   ]
+  },
+  {
+   "name": "Opex +50%",
+   "revenueUsd": 80845580.32786885,
+   "barrels": 1443671.0772833724,
+   "bpd": 3955.263225433897,
+   "royaltyTerrain": 4042279.016393443,
+   "royaltyPrice": 485073.4819672131,
+   "royaltyTotal": 4527352.498360656,
+   "hcdt": 633069.2600457695,
+   "nddc": 0,
+   "productionAllowance": 3609177.693208431,
+   "costsAllowed": 30400243.54461933,
+   "hctProfit": 41675737.331634656,
+   "hct": 12502721.199490396,
+   "citBase": 45284915.02484309,
+   "cit": 13585474.507452926,
+   "take": 30615548.205303982,
+   "takeShareOfRevenue": 0.37869167468577475,
+   "preFiscalCashProfit": 19838278.217053577,
+   "takeShareOfPreFiscal": 1.5432563184332166,
+   "companyNetCash": -11410339.248296173,
+   "flags": [
+    "nddc.rate",
+    "nddc.deductibleCit"
+   ]
+  }
+ ]
+}

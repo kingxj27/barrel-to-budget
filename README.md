@@ -1,0 +1,78 @@
+# Barrel to Budget
+
+Who wins from a Nigerian oil field: the government or the company? This tool models one field-year under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025 (effective 1 January 2026) and reports government take, company return and which inputs are still unverified.
+
+**Status: engine, multi-year lifecycle and three archetypes, checked against the PIA 2021 and NTA 2025 text — plus a working front end.** Every figure is labelled verified, unverified or assumed.
+
+## What it does
+
+For one field and one year it calculates:
+
+1. Royalty: production royalty on tranches (Seventh Schedule para 10) plus price royalty with 2% yearly indexation (para 11)
+2. Host Communities Development Trust contribution and NDDC levy
+3. Hydrocarbon tax (HCT) with the 65% cost-price cap (opex and capital allowance only, excess carried forward) and the production allowance
+4. Company income tax (HCT is not deductible) and the 4% development levy where HCT does not apply
+5. Government take, its share of pre-fiscal cash profit, and the company's net cash
+
+Each result lists the unverified or assumed parameters it relied on, so nobody mistakes a draft number for a legal one.
+
+## The interface
+
+- **`page/dashboard/index.html`** — the main app: a sidebar-tabbed shell (Story, Calculator, Insights, Break-even, Ogbele, Method and assumptions). Story is a scrolling narrative; the other tabs reuse the calculator and explainer pages below, embedded and auto-sized to their content. Has a light/dark toggle (the bulb icon) that also applies to anything embedded in it.
+- **`page/app/index.html`** — the calculator on its own: oil price, production and licence terms in, government take and the split out, with every assumption behind the result listed and labelled.
+- **`page/index.html`** — the narrative explainer: break-even and sensitivity charts across three illustrative fields (onshore, shallow water, deepwater), the Ogbele real-field comparison, and the method/assumptions page. `page/app/template.html` is the calculator's source; run the build step below after editing it.
+- **`page/qa/index.html`** — Charles's own quiz-review notes, not part of the public site.
+
+Open `page/dashboard/index.html` in a browser, or serve the repo locally (`npx serve .`) so the embedded iframe paths resolve.
+
+## Run it
+
+```bash
+npm install
+npm test          # 46 tests
+npm run typecheck
+
+# after editing page/app/template.html, rebuild the calculator:
+node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html','utf8');const e=fs.readFileSync('page/app/engine.js','utf8').trim();const m='/*ENGINE*/';const i=t.indexOf(m);fs.writeFileSync('page/app/index.html',t.slice(0,i)+e+t.slice(i+m.length));"
+```
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `src/params.ts` | Every rate and rule, each with a status and a source |
+| `src/engine.ts` | The calculation |
+| `src/lifecycle.ts`, `src/archetypes.ts` | Multi-year run: production profile, capex, Fifth Schedule allowances, loss and cap carry-forward |
+| `tests/` | Tests against hand-calculated and independently scripted numbers |
+| `scripts/sweep.ts` | Runs each archetype across oil prices |
+| `docs/lifecycle-check.py` | Independent re-calculation of the onshore life, used by the tests |
+| `docs/hand-calculation.md` | The two toy-field cases worked step by step |
+| `docs/method-note.md`, `docs/ogbele-*-comparison.md` | The method write-up and the Ogbele what-if working |
+| `data/Nigerian_Petroleum_Fiscal_Terms_PIA_v2.xlsx` | Fiscal terms table, change log, open questions |
+| `data/raw/`, `data/clean/`, `scripts/clean_payments.py` | Payments data (company and government revenue streams, 1999-2021) and the cleaned oil and gas table |
+| `docs/eda/`, `scripts/eda_payments.py` | Payments EDA behind the Insights tab |
+| `page/` | The front end — see "The interface" above |
+
+## How the work is split
+
+- **Charles:** reads the law, decides how each rule works, sources and cleans the data, and checks every output by hand.
+- **Claude:** writes the code and tests, and explains any line on request.
+
+## Known limits
+
+- Yearly average production stands in for the PIA's monthly royalty test
+- No PSC cost-oil mechanics, gas fields or minimum effective tax rate
+- Capital allowances are an input, not computed from a capex schedule
+- Deep offshore pays hydrocarbon tax (NTA s.65(1), s.65(4) keeps only the frontier exemption) — this is now verified against the text; the frontier exemption itself is still an assumption pending a fuller read of NTA ss.65-69
+- NDDC deductibility for CIT is an assumption (not confirmed against case law or FIRS practice); the NDDC 3% rate is unverified
+- Production sharing contracts are not modelled; the deepwater archetype covers licence terms only
+- The Ogbele what-if is a comparison, not a validation — the PIA did not apply in 2017 or 2018. Known unreconciled gaps: 2018 barrels (1.30m implied vs 1.2m reported sold), a $60.3m 2018 company-income-tax line in the payments table that neither the annual report nor the model supports, and payments-table royalty running below the reported royalty line
+- Payments data is only usable year-over-year for 2017, 2018 and 2021 — 2019 has a naira-conversion error, 2020 has no rows
+- Not tax or legal advice
+
+## Next steps
+
+1. Charles to rewrite the Story tab's chapter copy and the Insights tab's "so what" lines in his own voice — both were drafted by Claude from the EDA summary and pitch notes.
+2. Settle the remaining open questions against the NTA text and PSC provisions (frontier HCT exemption, NDDC rate and deductibility).
+3. All three agreed extras are done, in the calculator below the stats: the "who gains, who loses" price read-out, the side-by-side scenario comparison ("Save this as Case A, to compare"), and the one-page summary ("Copy one-page summary" to clipboard, "Save as PDF" via the browser's print dialog).
+4. Validate the implied government take against further NEITI receipts beyond Ogbele.

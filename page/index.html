@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barrel to Budget</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column, a headline gap table, then two charts, then the assumptions.
+   Colour: slate ink on a near-white surface; the three series hues carry identity (onshore blue, shallow orange, deepwater aqua). */
+:root{
+  --bg:#a8b99a; --surface:#f6f1e4; --ink:#15191d; --ink2:#4a5057; --ink3:#6b7178; --rule:#4b5142; --grid:#eceef0;
+  --s1:#5c7a8a; --s2:#c17a3d; --s3:#6b8a5a; --warn:#a15c00; --warnbg:#fdf3e2;
+  --f-display:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#292d29; --surface:#343834; --ink:#eceeef; --ink2:#bfc3c6; --ink3:#9aa0a5; --rule:#3d413d; --grid:#383c38;
+  --s1:#7fa0b0; --s2:#d4935c; --s3:#8bab79; --warn:#f0b35a; --warnbg:#2b2417; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#292d29; --surface:#343834; --ink:#eceeef; --ink2:#bfc3c6; --ink3:#9aa0a5; --rule:#3d413d; --grid:#383c38;
+  --s1:#7fa0b0; --s2:#d4935c; --s3:#8bab79; --warn:#f0b35a; --warnbg:#2b2417; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+body.embed-mode{padding-block:4px 4px}
+main{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1{font-family:var(--f-display);font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:0 0 10px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:1.35rem;line-height:1.2;margin:0 0 6px;font-weight:600;text-wrap:balance}
+p{margin:0}.lede{color:var(--ink2);max-width:62ch;font-size:1.08rem}
+.eyebrow{font:500 .75rem var(--f-data);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px}
+.sub{color:var(--ink2);max-width:66ch;margin-bottom:16px}
+.gap{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.gap th,.gap td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.gap th:first-child,.gap td:first-child{text-align:left}
+.gap thead th{font:500 .72rem var(--f-data);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.gap td{font-family:var(--f-data);font-size:.95rem}.gap td:first-child{font-family:var(--f-display);font-size:1rem;font-weight:500}
+.gap .big{font-weight:500}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:baseline}
+.scroll{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:10px;font-size:.9rem;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:18px;height:0;border-top:3px solid;display:inline-block}.sw.dash{border-top-style:dashed}
+.chart{position:relative;background:var(--surface);border:2px solid var(--rule);border-radius:10px;padding:12px 8px 6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.ptitle{font-weight:600;font-size:.95rem;padding:0 8px 2px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font:.8rem/1.45 var(--f-data);box-shadow:0 4px 16px rgba(0,0,0,.14);z-index:5;white-space:nowrap}
+.tip b{font-family:var(--f-display);font-weight:600}
+.note{background:var(--warnbg);border-left:3px solid var(--warn);padding:12px 14px;border-radius:4px;color:var(--ink);font-size:.95rem;max-width:72ch}
+.infowrap{position:relative;display:inline-flex}
+.infobtn{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;
+  border:2px solid var(--rule);color:var(--ink2);
+  font-family:var(--f-display);font-weight:700;font-size:12px;
+  display:flex;align-items:center;justify-content:center;line-height:1;
+  transition:background .15s ease,color .15s ease}
+.infobtn:hover,.infobtn[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
+.infopop{position:absolute;top:27px;left:0;z-index:5;width:max(240px,70vw);max-width:360px;
+  background:var(--surface);color:var(--ink2);font-size:13px;line-height:1.5;
+  border:2px solid var(--rule);border-radius:8px;padding:10px 12px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.infopop[hidden]{display:none}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl thead th{font:500 .72rem var(--f-data);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.tbl td{font-family:var(--f-data)}.tbl td:first-child{font-family:var(--f-display)}
+ul.plain{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px;max-width:70ch;color:var(--ink2)}
+details{border:2px solid var(--rule);border-radius:8px;padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:500}
+details[open] summary{margin-bottom:10px}
+svg text{fill:var(--ink2);font:11px var(--f-data)}
+svg .axis{stroke:var(--rule)}svg .grid{stroke:var(--grid)}svg .zero{stroke:var(--ink3);stroke-dasharray:3 3}
+svg .lab{font:600 12px var(--f-display);fill:var(--ink)}
+.ogb{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:2px solid var(--rule);border-radius:10px;padding:16px 14px}
+.ogb .row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.ogb .lbl{font-size:.92rem;font-weight:500;line-height:1.3}.ogb .lbl small{display:block;font-weight:400;color:var(--ink3);font-size:.78rem}
+.ogb .bar{display:flex;height:30px;gap:2px;align-items:stretch;min-width:0}
+.ogb .seg{min-width:2px;border-radius:0 3px 3px 0}.ogb .seg:first-child{border-radius:0 0 0 0}
+.yr{font:500 .75rem var(--f-data);letter-spacing:.08em;color:var(--ink3);margin:6px 0 -6px}
+.ogb + .yr{margin-top:28px}
+.ogb .tot{font:500 .85rem var(--f-data);color:var(--ink);white-space:nowrap;padding-left:8px;align-self:center}
+.ogb .barwrap{display:flex;align-items:center;min-width:0}
+@media (max-width:560px){.ogb .row{grid-template-columns:1fr;gap:4px}}
+a{color:var(--s1);text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline}
+@media (prefers-reduced-motion:no-preference){.tip{transition:opacity .08s}}
+</style>
+</head><body>
+
+
+<main>
+<header>
+  <div class="eyebrow">Nigeria upstream oil &middot; PIA 2021 and Nigeria Tax Act 2025</div>
+  <h1><a href="/page/dashboard/index.html" target="_top" style="color:inherit;text-decoration:none">Barrel to Budget</a></h1>
+  <p class="lede">Who keeps the barrel? Three illustrative fields, run from first capex to the last barrel under the Petroleum Industry Act, at oil prices from $10 to $150.</p>
+  <p class="sub" style="margin-top:10px;font-size:.95rem"><a href="/page/app/index.html">Run your own field in the calculator →</a></p>
+</header>
+
+<section id="breakeven">
+  <h2>The price a field needs, and the price the company needs</h2>
+  <p class="sub">The field earns its capital back at the first price. The company only does at the second, because royalties and taxes are charged before profit is certain. The difference is the price premium the regime adds.</p>
+  <div class="scroll"><table class="gap" id="gapTable"></table></div>
+</section>
+
+<section id="sensitivity">
+  <h2>Government take as a share of the field's profit</h2>
+  <p class="sub">Present value at 10%, over the field's whole life, as a share of profit before any government payment. Shown from $50, where all three fields are profitable before tax.</p>
+  <div class="legend" id="leg1"></div>
+  <div class="chart" id="c1"></div>
+</section>
+
+<section id="company">
+  <h2>What is left for the company</h2>
+  <p class="sub">Each panel has its own scale. The dashed line is the field's value before government payments, the solid line is what the company keeps. The gap between them is the government's share.</p>
+  <div class="legend"><span><i class="sw" style="border-color:var(--ink)"></i>Company, after government</span><span><i class="sw dash" style="border-color:var(--ink)"></i>Field, before government</span></div>
+  <div class="panels" id="panels"></div>
+</section>
+
+<section id="ogbele">
+  <h2>One real field, two years: Ogbele, 2018 and 2017</h2>
+  <p class="sub">Ogbele is a marginal oil field in the Niger Delta, run by Aradel's subsidiary NDPR. The PIA did not exist in 2017 or 2018, so each year is a what-if: what the same year would cost under PIA terms, next to what was reported paid. It is not a test of the model. Both bars use one scale.</p>
+  <div class="legend"><span><i class="sw" style="border-color:var(--s1)"></i>Royalty</span><span><i class="sw" style="border-color:var(--s2)"></i>Hydrocarbon tax</span><span><i class="sw" style="border-color:var(--s3)"></i>Income tax</span><span><i class="sw" style="border-color:var(--ink3)"></i>NDDC levy</span></div>
+  <div class="yr">2018</div>
+  <div class="ogb"><div class="row"><div class="lbl">PIA what-if<small>base case, 42% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:60.70%"><i class="seg" style="width:17.50%;background:var(--s1)" title="Royalty $7.14m"></i><i class="seg" style="width:39.45%;background:var(--s2)" title="Hydrocarbon tax $16.10m"></i><i class="seg" style="width:41.83%;background:var(--s3)" title="Income tax $17.07m"></i><i class="seg" style="width:1.23%;background:var(--ink3)" title="NDDC levy $0.50m"></i></div><span class="tot">$40.8m</span></div></div></div><div class="row"><div class="lbl">Reported paid<small>annual report, 16% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:22.77%"><i class="seg" style="width:76.03%;background:var(--s1)" title="Royalty $11.64m"></i><i class="seg" style="width:23.97%;background:var(--s3)" title="Income tax $3.67m"></i></div><span class="tot">$15.3m</span></div></div><div class="row"><div class="lbl">Payments data<small>NEITI-style table, 70% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:100.00%"><i class="seg" style="width:9.62%;background:var(--s1)" title="Royalty $6.47m"></i><i class="seg" style="width:89.63%;background:var(--s3)" title="Income tax $60.26m"></i><i class="seg" style="width:0.74%;background:var(--ink3)" title="NDDC levy $0.50m"></i></div><span class="tot">$67.2m</span></div></div></div></div>
+    <div class="yr">2017</div>
+  <div class="ogb"><div class="row"><div class="lbl">PIA what-if<small>base case, 43% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:52.02%"><i class="seg" style="width:12.95%;background:var(--s1)" title="Royalty $4.53m"></i><i class="seg" style="width:41.98%;background:var(--s2)" title="Hydrocarbon tax $14.68m"></i><i class="seg" style="width:45.07%;background:var(--s3)" title="Income tax $15.76m"></i></div><span class="tot">$35.0m</span></div></div><div class="row"><div class="lbl">Reported paid<small>annual report, 13% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:15.83%"><i class="seg" style="width:92.95%;background:var(--s1)" title="Royalty $9.89m"></i><i class="seg" style="width:7.05%;background:var(--s3)" title="Income tax $0.75m"></i></div><span class="tot">$10.6m</span></div></div><div class="row"><div class="lbl">Payments data<small>royalty only, 5% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:6.35%"><i class="seg" style="width:100.00%;background:var(--s1)" title="Royalty $4.27m"></i></div><span class="tot">$4.3m</span></div></div></div></div>
+  <ul class="plain" style="margin-top:14px">
+    <li><b>The what-if is about three times the reported payment in both years.</b> That is 2.7 times in 2018 ($40.8m against $15.3m) and 3.3 times in 2017 ($35.0m against $10.6m). Across the reasonable cases it runs $35m to $41m in 2018 and $31m to $35m in 2017.</li>
+    <li><b>Part of the gap is probably incentives and losses carried forward.</b> The tax notes recognise previously unrecognised incentives and losses: N9.03bn and N3.06bn in 2018, N8.54bn and N3.07bn in 2017. The what-if models neither.</li>
+    <li><b>The payments table is the odd one out.</b> In 2018 it shows $60.3m of company income tax that the report and the model do not support, and the cause is unexplained. In 2017 it shows royalty only ($4.3m). That royalty sits close to the what-if royalty in both years ($4.5m and $7.1m), while the report's royalty line is higher.</li>
+    <li><b>Inputs.</b> Oil revenue (N29.43bn in 2018, N24.66bn in 2017) and the average realised prices ($74 and $56) are from the report, at N305 to $1. The 2017 exchange rate is assumed, as are the cost split and the lease type. Barrels are worked out from revenue and price. For 2018 that gives 1.30m, while the report says 1.2m were sold, which would put the what-if at $36m. No NDDC is included for 2017. No incentives, no loss carry-forward, no minimum tax.</li>
+  </ul>
+</section>
+
+<section id="method">
+  <h2>What these numbers rest on</h2>
+  <div class="scroll"><table class="tbl" id="arch"></table></div>
+  <p class="sub" style="margin-top:14px">The three fields are round numbers chosen to span the regime. They are not real projects. Every rate in the engine is checked against the Act, except the items below.</p>
+  <ul class="plain">
+    <li><b>Deepwater pays hydrocarbon tax.</b> The PIA (s.260(3)) excluded deep offshore. The Nigeria Tax Act, s.65(1), names deep offshore, and s.65(4) keeps only the frontier exemption. This applies from 2026. Production sharing contracts are a separate regime and are not modelled.</li>
+    <li><b>NDDC levy.</b> The 3% rate is unverified. The model deducts it for both hydrocarbon tax and company income tax, on a reading that it is not disallowed in NTA s.21 and can qualify under s.20(1). That reading is not confirmed.</li>
+    <li><b>Simplifications.</b> Yearly average production stands in for the monthly royalty test. Capital allowances follow the Fifth Schedule (20% a year for four years, 19% in the fifth, 1% retained). Prices are held flat for the whole life. No production sharing contracts and no minimum tax.</li>
+  </ul>
+  <span class="infowrap" style="margin-top:16px">
+    <button class="infobtn" type="button" aria-expanded="false" aria-controls="methodnote">i</button>
+    <span class="infopop" id="methodnote" role="note" hidden>Not tax or legal advice. Results change with the archetype inputs, so treat the shape of the curves as the finding, not the exact figures.</span>
+  </span>
+</section>
+
+<section>
+  <details><summary>Data table</summary>
+    <div class="scroll"><table class="tbl" id="data"></table></div>
+  </details>
+</section>
+</main>
+
+<script>
+(function(){
+  if (window.self === window.top) return;
+  var target = (location.hash || '').slice(1);
+  var GROUPS = {breakeven:['breakeven','sensitivity','company']};
+  var show = GROUPS[target] || [target];
+  var main = document.querySelector('main');
+  var valid = Array.prototype.some.call(main.children, function(el){ return show.indexOf(el.id) !== -1; });
+  if (!valid) return;
+  document.body.classList.add('embed-mode');
+  Array.prototype.forEach.call(main.children, function(el){
+    if (show.indexOf(el.id) === -1) el.style.display = 'none';
+  });
+})();
+(function(){
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.infobtn');
+    Array.prototype.forEach.call(document.querySelectorAll('.infobtn[aria-expanded="true"]'), function(open){
+      if (open !== b) { open.setAttribute('aria-expanded','false'); open.nextElementSibling.hidden = true; }
+    });
+    if (!b) return;
+    var pop = b.nextElementSibling;
+    var isOpen = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', String(!isOpen));
+    pop.hidden = isOpen;
+  });
+})();
+</script>
+<script>
+const ROWS = [["Onshore",10,-352.7,-396.4,35.2],["Onshore",15,-220.9,-275.7,46.3],["Onshore",20,-89.0,-156.3,58.8],["Onshore",25,42.9,-55.7,90.0],["Onshore",30,174.7,28.1,138.1],["Onshore",35,306.6,93.2,204.9],["Onshore",40,438.5,153.8,276.2],["Onshore",45,570.3,203.0,358.8],["Onshore",50,702.2,252.1,441.6],["Onshore",55,834.1,301.1,524.4],["Onshore",60,965.9,350.0,607.4],["Onshore",65,1097.8,397.6,691.7],["Onshore",70,1229.7,444.0,777.1],["Onshore",75,1361.5,489.8,863.2],["Onshore",80,1493.4,535.0,949.9],["Onshore",85,1625.3,579.8,1037.0],["Onshore",90,1757.1,624.1,1124.5],["Onshore",95,1889.0,668.0,1212.5],["Onshore",100,2020.9,711.5,1300.8],["Onshore",105,2152.7,754.6,1389.6],["Onshore",110,2284.6,797.3,1478.8],["Onshore",115,2416.5,839.6,1568.4],["Onshore",120,2548.3,881.4,1658.4],["Onshore",125,2680.2,922.9,1748.8],["Onshore",130,2812.1,963.9,1839.7],["Onshore",135,2943.9,1004.5,1930.9],["Onshore",140,3075.8,1044.7,2022.6],["Onshore",145,3207.7,1084.4,2114.7],["Onshore",150,3339.5,1123.8,2207.2],["Shallow water",10,-1635.8,-1781.9,116.1],["Shallow water",15,-1329.3,-1505.4,146.0],["Shallow water",20,-1022.9,-1229.0,176.2],["Shallow water",25,-716.4,-954.0,207.6],["Shallow water",30,-409.9,-681.7,241.8],["Shallow water",35,-103.4,-429.4,296.0],["Shallow water",40,203.0,-215.3,388.3],["Shallow water",45,509.5,-41.1,520.6],["Shallow water",50,816.0,95.1,690.9],["Shallow water",55,1122.5,220.5,872.0],["Shallow water",60,1428.9,338.9,1060.1],["Shallow water",65,1735.4,448.0,1257.4],["Shallow water",70,2041.9,553.9,1458.0],["Shallow water",75,2348.4,657.5,1660.9],["Shallow water",80,2654.9,759.8,1865.1],["Shallow water",85,2961.3,861.0,2070.4],["Shallow water",90,3267.8,961.2,2276.7],["Shallow water",95,3574.3,1060.4,2483.9],["Shallow water",100,3880.8,1158.7,2692.1],["Shallow water",105,4187.2,1256.0,2901.2],["Shallow water",110,4493.7,1352.4,3111.3],["Shallow water",115,4800.2,1447.8,3322.4],["Shallow water",120,5106.7,1542.3,3534.4],["Shallow water",125,5413.1,1635.8,3747.3],["Shallow water",130,5719.6,1728.4,3961.2],["Shallow water",135,6026.1,1820.1,4176.0],["Shallow water",140,6332.6,1910.8,4391.8],["Shallow water",145,6639.0,2000.5,4608.5],["Shallow water",150,6945.5,2089.4,4826.2],["Deepwater",10,-6096.6,-6568.2,349.5],["Deepwater",15,-5076.1,-5609.5,411.2],["Deepwater",20,-4055.6,-4654.3,476.6],["Deepwater",25,-3035.1,-3736.4,579.2],["Deepwater",30,-2014.5,-2819.0,682.4],["Deepwater",35,-994.0,-1947.6,831.5],["Deepwater",40,26.5,-1215.7,1120.1],["Deepwater",45,1047.0,-578.9,1503.8],["Deepwater",50,2067.6,-46.7,1992.2],["Deepwater",55,3088.1,423.4,2542.6],["Deepwater",60,4108.6,856.0,3130.5],["Deepwater",65,5129.1,1269.4,3737.6],["Deepwater",70,6149.7,1665.8,4361.8],["Deepwater",75,7170.2,2049.8,4998.3],["Deepwater",80,8190.7,2417.1,5651.6],["Deepwater",85,9211.2,2777.7,6311.5],["Deepwater",90,10231.8,3132.2,6977.5],["Deepwater",95,11252.3,3483.0,7647.2],["Deepwater",100,12272.8,3830.7,8320.0],["Deepwater",105,13293.3,4174.4,8996.9],["Deepwater",110,14313.9,4514.8,9677.0],["Deepwater",115,15334.4,4852.2,10360.1],["Deepwater",120,16354.9,5186.7,11046.2],["Deepwater",125,17375.4,5518.1,11735.2],["Deepwater",130,18396.0,5846.6,12427.3],["Deepwater",135,19416.5,6172.1,13122.3],["Deepwater",140,20437.0,6494.6,13820.3],["Deepwater",145,21457.5,6814.1,14521.3],["Deepwater",150,22478.1,7130.7,15225.3]]; // [archetype, price, pvPre $m, pvNet $m, pvTake $m]
+const ARCH = [
+  {name:"Onshore", color:"var(--s1)", peak:"15,000 bopd", life:"15 yrs", opex:"$12", capex:"$0.3bn", build:"1 yr", tax:"HCT + CIT"},
+  {name:"Shallow water", color:"var(--s2)", peak:"40,000 bopd", life:"20 yrs", opex:"$18", capex:"$1.2bn", build:"2 yrs", tax:"HCT + CIT"},
+  {name:"Deepwater", color:"var(--s3)", peak:"100,000 bopd", life:"25 yrs", opex:"$22", capex:"$4.0bn", build:"3 yrs", tax:"HCT + CIT"}
+];
+const by = n => ROWS.filter(r => r[0] === n).map(r => ({p:r[1], pre:r[2], net:r[3], take:r[4]}));
+const fmtM = v => (Math.abs(v) >= 1000 ? (v/1000).toFixed(2) + "bn" : Math.round(v).toLocaleString() + "m");
+const money = v => (v < 0 ? "-$" : "$") + fmtM(Math.abs(v));
+function crossing(pts, key){
+  for (let i = 1; i < pts.length; i++){
+    const a = pts[i-1], b = pts[i];
+    if (a[key] <= 0 && b[key] > 0) return a.p + (0 - a[key]) / (b[key] - a[key]) * (b.p - a.p);
+  }
+  return null;
+}
+function el(tag, attrs, parent){
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function niceTicks(lo, hi, n){
+  const span = hi - lo, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,2.5,5,10].map(m => m*mag).find(s => s >= raw) || 10*mag;
+  const t = []; for (let v = Math.ceil(lo/step)*step; v <= hi + 1e-9; v += step) t.push(Math.round(v/step)*step);
+  return t;
+}
+
+/* Gap table */
+(function(){
+  const t = document.getElementById("gapTable");
+  let h = "<thead><tr><th>Field</th><th>Field breaks even</th><th>Company breaks even</th><th>Premium</th></tr></thead><tbody>";
+  ARCH.forEach(a => {
+    const pts = by(a.name), f = crossing(pts, "pre"), c = crossing(pts, "net");
+    h += `<tr><td><span class="dot" style="background:${a.color}"></span>${a.name}</td><td>$${f.toFixed(0)}</td><td class="big">$${c.toFixed(0)}</td><td>+$${(c-f).toFixed(0)}</td></tr>`;
+    a.fb = f; a.cb = c;
+  });
+  t.innerHTML = h + "</tbody>";
+})();
+
+/* Generic line chart with crosshair tooltip */
+function lineChart(host, o){
+  const W = o.w, H = o.h, m = {l:o.ml||46, r:o.mr||12, t:12, b:30};
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":o.label}, host);
+  const x = v => m.l + (v - o.x[0]) / (o.x[1] - o.x[0]) * (W - m.l - m.r);
+  const y = v => H - m.b - (v - o.y[0]) / (o.y[1] - o.y[0]) * (H - m.t - m.b);
+  niceTicks(o.y[0], o.y[1], o.yticks||4).forEach(v => {
+    el("line", {x1:m.l, x2:W-m.r, y1:y(v), y2:y(v), class:"grid"}, svg);
+    el("text", {x:m.l-6, y:y(v)+4, "text-anchor":"end"}, svg).textContent = o.yfmt(v);
+  });
+  const xt = o.xticks; xt.forEach(v => { el("text", {x:x(v), y:H-m.b+16, "text-anchor":"middle"}, svg).textContent = "$" + v; });
+  el("line", {x1:m.l, x2:W-m.r, y1:H-m.b, y2:H-m.b, class:"axis"}, svg);
+  if (o.y[0] < 0 && o.y[1] > 0) el("line", {x1:m.l, x2:W-m.r, y1:y(0), y2:y(0), class:"zero"}, svg);
+  o.series.forEach(s => {
+    const d = s.pts.map((q,i) => (i?"L":"M") + x(q.x).toFixed(1) + " " + y(q.y).toFixed(1)).join(" ");
+    const path = el("path", {d, fill:"none", stroke:s.color, "stroke-width":2, "stroke-linejoin":"round", "stroke-linecap":"round"}, svg);
+    if (s.dash) path.setAttribute("stroke-dasharray", "5 4");
+    const last = s.pts[s.pts.length-1];
+    el("circle", {cx:x(last.x), cy:y(last.y), r:4, fill:s.color, stroke:"var(--surface)", "stroke-width":2}, svg);
+    if (s.label){ const t = el("text", {x:x(last.x)-8, y:y(last.y)+(s.dy||-9), "text-anchor":"end", class:"lab"}, svg); t.textContent = s.label; }
+  });
+  (o.marks||[]).forEach(mk => {
+    el("circle", {cx:x(mk.x), cy:y(0), r:4.5, fill:mk.color, stroke:"var(--surface)", "stroke-width":2}, svg);
+  });
+  const cross = el("line", {x1:0, x2:0, y1:m.t, y2:H-m.b, stroke:"var(--ink3)", "stroke-width":1, visibility:"hidden"}, svg);
+  const tip = document.createElement("div"); tip.className = "tip"; tip.style.opacity = 0; host.appendChild(tip);
+  const xs = o.series[0].pts.map(q => q.x);
+  function move(ev){
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
+    let best = xs[0]; xs.forEach(v => { if (Math.abs(x(v)-px) < Math.abs(x(best)-px)) best = v; });
+    cross.setAttribute("x1", x(best)); cross.setAttribute("x2", x(best)); cross.setAttribute("visibility", "visible");
+    tip.innerHTML = o.tip(best); tip.style.opacity = 1;
+    const hr = host.getBoundingClientRect(), tx = ev.clientX - hr.left + 14;
+    tip.style.left = Math.min(tx, hr.width - tip.offsetWidth - 6) + "px"; tip.style.top = (ev.clientY - hr.top - 8 - tip.offsetHeight/2 + 40) + "px";
+  }
+  svg.addEventListener("pointermove", move);
+  svg.addEventListener("pointerleave", () => { tip.style.opacity = 0; cross.setAttribute("visibility", "hidden"); });
+}
+
+/* Chart 1: take share, $50 to $150 */
+(function(){
+  const leg = document.getElementById("leg1");
+  ARCH.forEach(a => { leg.insertAdjacentHTML("beforeend", `<span><i class="sw" style="border-color:${a.color}"></i>${a.name}</span>`); });
+  const host = document.getElementById("c1");
+  const series = ARCH.map((a,i) => ({
+    color:a.color, label:a.name,
+    pts:by(a.name).filter(r => r.p >= 50).map(r => ({x:r.p, y:r.take / r.pre})),
+    dy:[18,-10,18][i]
+  }));
+  lineChart(host, {w:860, h:360, ml:48, x:[50,150], xticks:[50,75,100,125,150], y:[0.4,1.0], yticks:6,
+    yfmt:v => Math.round(v*100) + "%", label:"Government take share against oil price for three fields", series,
+    tip:p => `<b>$${p} a barrel</b><br>` + ARCH.map(a => { const r = by(a.name).find(q => q.p === p); return `<span class="dot" style="background:${a.color};width:8px;height:8px"></span>${a.name.padEnd(14," ").replace(/ /g,"&nbsp;")} ${(r.take/r.pre*100).toFixed(1)}%`; }).join("<br>")
+  });
+})();
+
+/* Chart 2: company value vs field value, one panel per archetype */
+(function(){
+  const host = document.getElementById("panels");
+  ARCH.forEach(a => {
+    const pts = by(a.name), card = document.createElement("div");
+    card.innerHTML = `<div class="ptitle"><span class="dot" style="background:${a.color}"></span>${a.name}</div>`;
+    const box = document.createElement("div"); box.className = "chart"; card.appendChild(box); host.appendChild(card);
+    const vals = pts.flatMap(r => [r.pre, r.net]), lo = Math.min(0, ...vals), hi = Math.max(...vals);
+    const pad = (hi - lo) * 0.06;
+    lineChart(box, {w:300, h:250, ml:48, x:[10,150], xticks:[10,50,100,150], y:[lo-pad, hi+pad], yticks:4,
+      yfmt:v => (v<0?"-":"") + (Math.abs(v)>=1000 ? (Math.abs(v)/1000).toFixed(Math.abs(v)>=10000?0:1)+"bn" : Math.round(Math.abs(v))+"m"),
+      label:`${a.name}: company value and field value against oil price`,
+      series:[
+        {color:a.color, pts:pts.map(r => ({x:r.p, y:r.pre})), dash:true},
+        {color:a.color, pts:pts.map(r => ({x:r.p, y:r.net})), label:null}
+      ],
+      marks:[{x:a.fb, color:a.color},{x:a.cb, color:a.color}],
+      tip:p => { const r = pts.find(q => q.p === p); return `<b>$${p} a barrel</b><br>Field&nbsp;&nbsp;&nbsp;${money(r.pre)}<br>Company ${money(r.net)}<br>Govt&nbsp;&nbsp;&nbsp;&nbsp;${money(r.take)}`; }
+    });
+    const cap = document.createElement("p"); cap.className = "sub"; cap.style.cssText = "margin:8px 8px 0;font-size:.85rem";
+    cap.textContent = `Dots on the zero line: field breaks even at $${a.fb.toFixed(0)}, company at $${a.cb.toFixed(0)}.`;
+    card.appendChild(cap);
+  });
+})();
+
+/* Archetype table and data table */
+(function(){
+  let h = "<thead><tr><th>Field</th><th>Peak</th><th>Life</th><th>Opex / bbl</th><th>Capex</th><th>Build</th><th>Taxes applied</th></tr></thead><tbody>";
+  ARCH.forEach(a => h += `<tr><td><span class="dot" style="background:${a.color}"></span>${a.name}</td><td>${a.peak}</td><td>${a.life}</td><td>${a.opex}</td><td>${a.capex}</td><td>${a.build}</td><td>${a.tax}</td></tr>`);
+  document.getElementById("arch").innerHTML = h + "</tbody>";
+  let d = "<thead><tr><th>Field</th><th>Price $/bbl</th><th>Field value</th><th>Company value</th><th>Govt take</th><th>Take share</th></tr></thead><tbody>";
+  ROWS.forEach(r => d += `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${money(r[2])}</td><td>${money(r[3])}</td><td>${money(r[4])}</td><td>${r[2] > 0 ? (r[4]/r[2]*100).toFixed(1) + "%" : "n/a"}</td></tr>`);
+  document.getElementById("data").innerHTML = d + "</tbody>";
+})();
+</script>
+
+</body></html>

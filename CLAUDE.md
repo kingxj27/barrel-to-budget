@@ -1,0 +1,47 @@
+# Barrel to Budget: project context for Claude Code
+
+Owner: Charles (Nyong Charles Utobong), final-year Software Engineering student, Abuja. Portfolio project for a KPMG recruiter and MBB applications. Claude writes the code; Charles does the legal reading, the logic and data sorting, and must be able to defend every number. When he is confused, give slow, one-step instructions.
+
+## What this is
+An oil and gas fiscal regime calculator under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025. TypeScript engine in `src/`, 46 tests in `tests/`, payments EDA in `scripts/eda_payments.py` and `docs/eda/`, published pages in `page/`.
+
+Run: `npm install`, `npx vitest run`, `npx tsx scripts/sweep.ts`.
+
+## Rules the code follows (do not change without Charles's say-so)
+- Government take = royalty + HCT + CIT + development levy + NDDC. HCDT is counted separately (not in take).
+- Royalty: tranches by area (onshore 5% / 7.5% / 15% above 10,000 bopd; deep 5% to 50,000 then 7.5%) plus price royalty (0% at or below $50, 5% at $100, 10% at $150, +2% a year indexation from 2021). Additive.
+- HCT 30% PML, 15% PPL. Applies to deep offshore (NTA s.65(1), s.65(4) keeps only frontier exemption). 65% cost-price cap on opex, capital allowances and carried excess. Royalty, HCDT, rents, NDDC outside the cap.
+- CIT 30%, development levy 4% (not on HCT profits). HCT not deductible for CIT.
+- NDDC deductible for CIT is an ASSUMPTION (NTA s.21 does not expressly disallow, s.20(1) can allow). Rate 3% unverified.
+- Every parameter in `src/params.ts` has status verified / unverified / assumption. Keep that system.
+
+## Key results (must still reproduce)
+- Ogbele 2018 what-if: revenue $96.48m, take $40.81m (42.3%). Reported paid about $15.3m.
+- Ogbele 2017 what-if: revenue $80.85m, take $34.96m (43.2%). Reported paid about $10.6m.
+- Break-even (field / company / premium): onshore $23 / $28 / +$5; shallow $37 / $47 / +$10; deepwater $40 / $50 / +$11.
+- These are a COMPARISON, not a validation: the PIA did not apply in 2017 or 2018.
+
+## Open items (list them, do not hide them)
+- Production sharing contracts not modelled (deepwater covers licences only).
+- 2018 barrels: revenue/price gives 1.30m vs reported 1.2m sold; unreconciled.
+- Payments table shows $60.3m NDPR 2018 company income tax; unexplained.
+- Payments royalty below report royalty line; cause not established.
+- Ogbele-only capex not stated (preset uses an estimate midpoint; does not change take).
+- Usable payments years: 2017, 2018, 2021 only. 2019 broken (naira), 2020 no rows.
+
+## Front end: what exists
+`page/app/template.html` + `page/app/engine.js` build `page/app/index.html` (single self-contained page, light and dark tokens, Ogbele presets, split bar, breakdown table, assumptions list). Rebuild: bundle `page/app/entry.ts` with esbuild (IIFE, minify) to `engine.js`, then replace `/*ENGINE*/` in the template. Also `page/barrel_to_budget.html` (chart page), `page/qa/index.html`, `page/study/index.html`.
+
+## Front end: build plan (agreed with Charles)
+Look: app-style layout with sidebar or tabs, a strip of four headline figures, charts and tables in cards (inspired by a Bonsai-style dashboard). Borrow the layout only: no Bonsai branding or assets. Open decision: dark green hero with his content, or the current light slate look with that structure. His earlier checklist said no icons, badges or decoration, so settle that first.
+Tabs: Story, Calculator, Insights (EDA charts and tables rebuilt as interactive charts from the CSVs in `docs/eda/`), Break-even, Ogbele, Method and assumptions.
+Story page: scrolling narrative, 4 to 6 chapters, one real number or chart each: dependence (73.9% to 25.8%), the layers, Ogbele, the honest gap, break-even, then "your turn". Draft the copy from his pitch; he rewrites it in his own voice.
+Extras agreed: (6) scenario comparison, two cases side by side; (7) "who gains, who loses" read-out (price where government take exceeds what the company keeps); (8) one-page summary as a Copy button plus a PDF saved in the folder. Published artifacts cannot start downloads or print, so no Download button.
+Every chart and table gets a one-line "so what". Add a "what the model can't tell you" box. Method page lists parameters with status and source. Insights tab must state the data limits.
+
+## Design references (in `design/`)
+Files 1 to 4 are dashboard layout references (sidebar, tabs, four-figure strip, cards). `5_ui_checklist.jpg` is Charles's 20-point UI checklist. `hero_rig_worker_ai.png` is an AI-generated image Charles made for the story page hero. Label it as an illustration on the page, embed it as a compressed data URI (published pages cannot load remote images), and check the text on top of it for contrast in both themes. Reference screenshots from other products (Bonsai, WFP) are for layout ideas only: do not copy their branding, photos or wording.
+
+## Housekeeping
+README.md is stale (says no interface, 45 tests, deepwater HCT an assumption). Update it.
+Keep the email and artifact URLs out of shared pages.

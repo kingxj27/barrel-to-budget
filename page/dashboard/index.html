@@ -197,6 +197,7 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
 .hbar .track{background:var(--bg);border-radius:4px;height:16px;position:relative;overflow:hidden}
 .hbar .fill{height:100%;border-radius:4px}
 .hbar .val{font:13px var(--f-data);color:var(--ink);white-space:nowrap;min-width:52px;text-align:right}
+.hbarlabel{font:600 12px var(--f-body);letter-spacing:.03em;text-transform:uppercase;color:var(--ink3);margin:2px 0 -2px}
 
 @media (max-width:820px){
   .hbar{grid-template-columns:100px 1fr auto}
@@ -312,6 +313,10 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
     <p><b>Data limits, up front.</b> 2020 has no rows at all. 2019 shows $0.21bn against $9&ndash;17bn in neighbouring years &mdash; a naira-conversion error, not a real collapse. Usable years for any year-over-year reading: 2017, 2018 and 2021. This is pre-PIA data: it frames the story and does not validate the calculator.</p>
   </div>
 
+  <div class="stub limits">
+    <p><b>Deeper checks, done on request.</b> 2017&rarr;2018 company payments rose 77% &mdash; the only pair of usable years adjacent enough to call a year-over-year rate; 2018&rarr;2021 spans two years this table can't speak to, so it's a level change, not a YoY one. Royalty and profit tax correlate strongly in level (r=0.87) even while their ratio swings. A standard outlier rule (IQR fences) catches 11 smaller-category anomalies but misses both of the big ones already known by eye (2014, 2019) &mdash; their categories are too right-skewed for a mechanical fence to reach a near-zero reading. Category coverage ranges from 100% (royalty, profit tax) down to 23% (capital gains tax): absence below ~80% is normal, not an error. Full workings in <span class="mono">docs/eda/EDA_summary.md</span>, Part 2.</p>
+  </div>
+
   <div class="ichart">
     <h3>Company payments and state in-kind sales, by year</h3>
     <p class="sowhat">So what: company payments swing with oil prices and production, not with policy &mdash; the 2008 and 2011&ndash;13 peaks track price cycles, not a tax change.</p>
@@ -339,6 +344,17 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
     <p class="sowhat">So what: five companies, of 65 paying that year, carried 53% of the bill &mdash; concentration this project's single-field model can't show.</p>
     <div class="hbars" id="chartTop2018" role="img" aria-label="Top payers in 2018"></div>
     <p class="note">Name cleaning caveat: "Mobil" appears under 6 spellings in the raw table. 2018 uses one spelling only, so this ranking is safe; a multi-year company trend would need the names cleaned first.</p>
+    <p class="note">Not a one-off: 2017 had 53 paying entities and a 54.0% top-5 share; 2021 had 67 entities and 49.1%. Roughly half of each usable year's company payments comes from five companies.</p>
+  </div>
+
+  <div class="ichart">
+    <h3>Reported mix vs. the modelled regime</h3>
+    <p class="sowhat">So what: the PIA didn't just raise royalty, it added a whole new profit-based layer (hydrocarbon tax) alongside company income tax &mdash; so royalty's own share of the bill is modelled to fall, even though its rate went up.</p>
+    <div class="hbarlabel">Historical, 1999&ndash;2021, old PPT-only regime</div>
+    <div class="hbars" id="chartMixHist" role="img" aria-label="Historical category mix, 1999 to 2021"></div>
+    <div class="hbarlabel">Modelled, Ogbele 2018 counterfactual under PIA/NTA at $74/bbl</div>
+    <div class="hbars" id="chartMixModel" role="img" aria-label="Modelled category mix, Ogbele 2018 under PIA and NTA"></div>
+    <p class="note">Not a validation: one field at one price, against a 23-year economy-wide aggregate under a different, older regime. A structural comparison, not a statistical one &mdash; see Part 2 of the EDA summary.</p>
   </div>
 
   <div class="stub">
@@ -488,6 +504,11 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
     ["Shell Nig. Exp. & Production Co (SNEPCO)",1.544],["Total E&P Nigeria Limited",1.366],
     ["Nigeria Petroleum Development Co (NPDC)",1.154]];
   var TOP2018_TOTAL = 16.608, TOP2018_UNNAMED = 60;
+  // Historical: same CATEGORY totals above, as share of all company payments (%).
+  var MIX_HIST = [["Petroleum profit tax",53.8],["Royalty",26.5],["NLNG dividend",5.3],["VAT",3.0],["NDDC levy",2.8]];
+  // Modelled: engine output for the Ogbele-2018 preset (p18) at $74/bbl, computed with Node
+  // from page/app/engine.js, not recalculated here. See EDA_summary.md Part 2.
+  var MIX_MODEL = [["Company income tax",41.8],["Hydrocarbon tax",39.4],["Royalty",17.5],["HCDT + NDDC levy",2.6]];
 
   var UNUSABLE = {2019:1}, MISSING = {2020:1};
   function bn(v){ return "$"+v.toFixed(2)+"bn" }
@@ -527,16 +548,17 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
 
   function hBarList(host, rows, opts){
     host.innerHTML = "";
+    var fmt = (opts && opts.fmt) || bn;
     var max = Math.max.apply(null, rows.map(function(r){ return r[1] }));
     rows.forEach(function(r){
       var row = el("div", {class:"hbar"});
       var lbl = el("span", {class:"lbl"}); lbl.textContent = r[0];
       var track = el("div", {class:"track"});
-      var fill = el("div", {class:"fill", title:r[0]+": "+bn(r[1])+(opts&&opts.pct?" ("+(r[1]/opts.total*100).toFixed(1)+"%)":"")});
+      var fill = el("div", {class:"fill", title:r[0]+": "+fmt(r[1])+(opts&&opts.pct?" ("+(r[1]/opts.total*100).toFixed(1)+"%)":"")});
       fill.style.width = Math.max(1, r[1]/max*100) + "%";
       fill.style.background = (opts && opts.color) || "var(--s3)";
       track.appendChild(fill);
-      var val = el("span", {class:"val mono"}); val.textContent = bn(r[1]);
+      var val = el("span", {class:"val mono"}); val.textContent = fmt(r[1]);
       row.appendChild(lbl); row.appendChild(track); row.appendChild(val);
       host.appendChild(row);
     });
@@ -556,6 +578,11 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
       rows.push(["Other "+TOP2018_UNNAMED+" entities", TOP2018_TOTAL - namedTotal]);
       hBarList(c2, rows, {color:"var(--s1)", pct:true, total:TOP2018_TOTAL});
     }
+    var pct = function(v){ return v.toFixed(1)+"%" };
+    var m1 = document.getElementById('chartMixHist');
+    if (m1) hBarList(m1, MIX_HIST, {color:"var(--s2)", fmt:pct});
+    var m2 = document.getElementById('chartMixModel');
+    if (m2) hBarList(m2, MIX_MODEL, {color:"var(--s1)", fmt:pct});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 })();

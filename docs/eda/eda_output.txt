@@ -97,4 +97,82 @@ five largest single rows:
 1749  2013    Nigeria Petroleum Development Company (NPDC)  State crude and gas sales / in-kind  1.905089e+10
 734   2007  Nigerian National Petroleum Corporation (NNPC)  State crude and gas sales / in-kind  1.843288e+10
 
-saved to /home/claude/pia-fiscal-calculator/docs/eda
+category share of company payments, usable years only (%):
+ year                      2017  2018  2021
+category                                  
+Petroleum profit tax      53.8  41.7  27.7
+Royalty                   24.5  22.7  46.6
+NDDC levy                  5.8   4.1   6.9
+VAT                        5.8   4.6   4.9
+Bonuses and licence fees   1.6   6.8   4.4
+Fees and other             1.3   5.4   2.4
+
+concentration by year (usable years):
+       entities  top5_share_pct
+year                          
+2017        53            54.0
+2018        65            52.9
+2021        67            49.1
+
+YoY 2017->2018 (adjacent, valid): +77.0%
+Level change 2018->2021 (NOT adjacent - skips broken 2019 and missing 2020, not a YoY rate): -33.0% over 3 calendar years
+
+Royalty-PPT correlation across 20 clean years: r=0.87
+
+correlation matrix, four largest categories, clean years only:
+ category              NDDC levy  Petroleum profit tax  Royalty   VAT
+category                                                            
+NDDC levy                  1.00                  0.49     0.63  0.73
+Petroleum profit tax       0.49                  1.00     0.87  0.43
+Royalty                    0.63                  0.87     1.00  0.37
+VAT                        0.73                  0.43     0.37  1.00
+
+IQR-flagged year x category outliers (11 found):
+  year                 category  usd_bn direction
+ 2018 Bonuses and licence fees   1.129      high
+ 2016        Capital gains tax   0.177      high
+ 2013            Education tax   1.478      high
+ 2018           Fees and other   0.903      high
+ 2019        Gas flare penalty   0.001       low
+ 2021        Gas flare penalty   0.249      high
+ 2019               NCDMB levy   0.000       low
+ 2013                     Rent   0.134      high
+ 2021                     Rent   0.009      high
+ 2013          Withholding tax   1.009      high
+ 2019          Withholding tax   0.033       low
+
+category coverage across 22 years with any rows (%):
+ category
+Royalty                     100.0
+Petroleum profit tax        100.0
+NDDC levy                    90.9
+Education tax                86.4
+VAT                          81.8
+Gas flare penalty            81.8
+Bonuses and licence fees     77.3
+Company income tax           63.6
+Rent                         54.5
+NLNG dividend                54.5
+NCDMB levy                   40.9
+Fees and other               40.9
+Withholding tax              27.3
+Capital gains tax            22.7
+
+modelled mix, Ogbele 2018 @ $74/bbl under PIA/NTA (%):
+ Royalty               17.5
+Hydrocarbon tax       39.4
+Company income tax    41.8
+HCDT + NDDC            2.6
+
+historical mix, all years, old PPT-only regime (%):
+ category
+Petroleum profit tax    53.8
+Royalty                 26.5
+NLNG dividend            5.3
+VAT                      3.0
+NDDC levy                2.8
+
+profit-based tax share: historical PPT alone 53.8% vs modelled HCT+CIT combined 81.3%
+royalty share: historical 26.5% vs modelled 17.5%
+
+saved to C:\Users\HP\Documents\pia-fiscal-calculator\docs\eda

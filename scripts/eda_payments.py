@@ -133,4 +133,106 @@ ax.text(0.99, 0.02, "Gaps: 2014 (PPT missing), 2019 (naira conversion), 2020 (no
         transform=ax.transAxes, ha="right", fontsize=9, color=MUTE)
 fig.tight_layout(); fig.savefig(OUT / "03_royalty_vs_ppt.png"); plt.close(fig)
 
+# ---------------------------------------------------------------- 10. COMPOSITION OVER TIME
+# Q: has the mix of categories changed across the three usable comparison years,
+# or is the aggregate 1999-2021 split (block 5) hiding a shift?
+# Ideas: pivot_table with normalize-by-column (share within each year).
+USABLE_YEARS = [2017, 2018, 2021]
+comp_usable = comp[comp.year.isin(USABLE_YEARS)]
+mix = comp_usable.pivot_table(index="category", columns="year", values="revenues_USD",
+                               aggfunc="sum", fill_value=0)
+mix_share = (mix / mix.sum(axis=0) * 100).round(1)
+top_mix = mix_share.loc[mix_share.sum(axis=1).sort_values(ascending=False).index].head(6)
+print("\ncategory share of company payments, usable years only (%):\n", top_mix.to_string())
+
+# ---------------------------------------------------------------- 11. CONCENTRATION ACROSS YEARS
+# Q: was 2018's concentration (block 6) typical, or a one-off?
+# Ideas: loop over years, groupby + cumsum share, collect into one small table.
+conc_rows = []
+for yr in USABLE_YEARS:
+    cy = comp[comp.year == yr].groupby("entity_name").revenues_USD.sum().sort_values(ascending=False)
+    conc_rows.append({"year": yr, "entities": len(cy), "top5_share_pct": round(cy.head(5).sum() / cy.sum() * 100, 1)})
+concentration = pd.DataFrame(conc_rows).set_index("year")
+print("\nconcentration by year (usable years):\n", concentration.to_string())
+
+# ---------------------------------------------------------------- 12. YEAR-OVER-YEAR GROWTH
+# Q: how much did company payments grow between ADJACENT usable years?
+# 2018->2021 is not a valid YoY read (2019 is broken, 2020 is missing), so it is
+# reported separately and flagged, never as if it were one year's change.
+# Ideas: .pct_change on a Series, but only where the years are truly adjacent.
+yoy_17_18 = (company[2018] / company[2017] - 1) * 100
+level_18_21 = (company[2021] / company[2018] - 1) * 100
+print(f"\nYoY 2017->2018 (adjacent, valid): {yoy_17_18:+.1f}%")
+print(f"Level change 2018->2021 (NOT adjacent - skips broken 2019 and missing 2020, "
+      f"not a YoY rate): {level_18_21:+.1f}% over 3 calendar years")
+
+# ---------------------------------------------------------------- 13. CORRELATION
+# Q: do royalty and petroleum profit tax move together across years, beyond
+# what the simple ratio (block 8) shows?
+# Ideas: .corr() on two aligned Series, after dropping the years we already
+# know are broken (2014 PPT missing, 2019 naira conversion).
+corr_years = pv.drop(index=[y for y in [2014, 2019] if y in pv.index])
+royalty_ppt_corr = corr_years["Royalty"].corr(corr_years["Petroleum profit tax"])
+print(f"\nRoyalty-PPT correlation across {len(corr_years)} clean years: r={royalty_ppt_corr:.2f}")
+
+cat_years = comp[comp.category.isin(["Royalty", "Petroleum profit tax", "VAT", "NDDC levy"])].pivot_table(
+    index="year", columns="category", values="revenues_USD", aggfunc="sum", fill_value=0)
+cat_years = cat_years.drop(index=[y for y in [2014, 2019] if y in cat_years.index])
+corr_matrix = cat_years.corr().round(2)
+print("\ncorrelation matrix, four largest categories, clean years only:\n", corr_matrix.to_string())
+
+# ---------------------------------------------------------------- 14. OUTLIER DETECTION
+# Q: which year x category cells look like outliers, by a rule rather than by eye?
+# Ideas: IQR fence per category (Q1 - 1.5*IQR, Q3 + 1.5*IQR), applied with groupby.
+by_year_cat = comp.pivot_table(index="year", columns="category", values="revenues_USD", aggfunc="sum", fill_value=0)
+outlier_rows = []
+for cat in by_year_cat.columns:
+    s = by_year_cat[cat]
+    s_nonzero = s[s > 0]
+    if len(s_nonzero) < 4:
+        continue
+    q1, q3 = s_nonzero.quantile(0.25), s_nonzero.quantile(0.75)
+    iqr = q3 - q1
+    lo, hi = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+    flagged = s_nonzero[(s_nonzero < lo) | (s_nonzero > hi)]
+    for yr, v in flagged.items():
+        outlier_rows.append({"year": int(yr), "category": cat, "usd_bn": round(v / BN, 3),
+                              "direction": "low" if v < lo else "high"})
+outliers = pd.DataFrame(outlier_rows).sort_values(["category", "year"])
+print(f"\nIQR-flagged year x category outliers ({len(outliers)} found):\n", outliers.to_string(index=False))
+
+# ---------------------------------------------------------------- 15. MISSING-DATA MATRIX
+# Q: which categories have patchy coverage, not just which years are missing?
+# Ideas: pivot_table presence (count > 0), mean across years = % coverage.
+presence = comp.pivot_table(index="year", columns="category", values="revenues_USD",
+                             aggfunc="sum", fill_value=0) > 0
+coverage = (presence.mean(axis=0) * 100).round(1).sort_values(ascending=False)
+print(f"\ncategory coverage across {presence.shape[0]} years with any rows (%):\n", coverage.to_string())
+
+# ---------------------------------------------------------------- 16. REPORTED vs MODELLED MIX
+# Q: does the historical (pre-PIA, PPT-only) tax mix look like what the
+# calculator's PIA/NTA engine now produces for a real field?
+# This is a REGIME-STRUCTURE comparison, not a validation: different years,
+# different fields, different prices. Modelled figures are the engine's own
+# Ogbele-2018 output (page/app/template.html preset p18), computed once with
+# Node and pasted here, not recalculated by pandas.
+modelled_take = 40807976.78
+modelled_mix = pd.Series({
+    "Royalty": 7139599.22, "Hydrocarbon tax": 16095679.44,
+    "Company income tax": 17073528.12, "HCDT + NDDC": 546656.53 + 499170.0,
+}) / modelled_take * 100
+historical_mix = (by_cat / by_cat.sum() * 100).round(1)
+print("\nmodelled mix, Ogbele 2018 @ $74/bbl under PIA/NTA (%):\n", modelled_mix.round(1).to_string())
+print("\nhistorical mix, all years, old PPT-only regime (%):\n", historical_mix.head(5).to_string())
+print(f"\nprofit-based tax share: historical PPT alone {historical_mix['Petroleum profit tax']:.1f}% "
+      f"vs modelled HCT+CIT combined {modelled_mix['Hydrocarbon tax']+modelled_mix['Company income tax']:.1f}%")
+print(f"royalty share: historical {historical_mix['Royalty']:.1f}% vs modelled {modelled_mix['Royalty']:.1f}%")
+
+# ---------------------------------------------------------------- SAVE NEW TABLES
+top_mix.to_csv(OUT / "category_mix_usable_years.csv")
+concentration.to_csv(OUT / "concentration_by_year.csv")
+corr_matrix.to_csv(OUT / "category_correlation.csv")
+outliers.to_csv(OUT / "iqr_outliers.csv", index=False)
+coverage.to_csv(OUT / "category_coverage_pct.csv")
+
 print("\nsaved to", OUT)

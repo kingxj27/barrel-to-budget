@@ -23,14 +23,16 @@ Each result lists the unverified or assumed parameters it relied on, so nobody m
 - **`page/index.html`** — the narrative explainer: break-even and sensitivity charts across three illustrative fields (onshore, shallow water, deepwater), the Ogbele real-field comparison, and the method/assumptions page. `page/app/template.html` is the calculator's source; run the build step below after editing it.
 - **`page/qa/index.html`** — Charles's own quiz-review notes, not part of the public site.
 
-Open `page/dashboard/index.html` in a browser, or serve the repo locally (`npx serve .`) so the embedded iframe paths resolve.
+Don't just open the HTML files directly — the dashboard embeds the other pages as iframes with root-relative paths (`/page/...`), which only resolve over an actual server. Run `npm run dev`, then open `http://localhost:4199/page/dashboard/index.html`.
 
 ## Run it
 
 ```bash
 npm install
-npm test          # 46 tests
+npm run dev        # serves the site at http://localhost:4199
+npm test           # 46 tests
 npm run typecheck
+npm run build-register   # regenerate the source register after editing src/params.ts
 
 # after editing page/app/template.html, rebuild the calculator:
 node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html','utf8');const e=fs.readFileSync('page/app/engine.js','utf8').trim();const m='/*ENGINE*/';const i=t.indexOf(m);fs.writeFileSync('page/app/index.html',t.slice(0,i)+e+t.slice(i+m.length));"

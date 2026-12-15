@@ -134,6 +134,7 @@ a:hover,a:focus-visible{text-decoration:underline}
 
 <section id="method">
   <h2>What these numbers rest on</h2>
+  <p class="note">Two Acts, two effective dates. The Petroleum Industry Act 2021 (Act No. 6) has applied since 2021. The Nigeria Tax Act 2025 is signed but not yet in force &mdash; it takes effect 1 January 2026. This calculator applies both uniformly, whatever year you set: running a pre-2026 year, like the Ogbele 2017 and 2018 what-ifs above, is explicitly a <b>counterfactual</b> that assumes the NTA's provisions &mdash; the deep-offshore hydrocarbon tax (s.65), the 30% company income tax rate (s.56), the 4% development levy (s.59) &mdash; already applied. They did not. Every historical comparison on this page is a counterfactual, not a reconstruction of what was actually owed.</p>
   <div class="scroll"><table class="tbl" id="arch"></table></div>
   <p class="sub" style="margin-top:14px">The three fields are round numbers chosen to span the regime. They are not real projects. Every rate in the engine is checked against the Act, except the items below.</p>
   <ul class="plain">
@@ -141,6 +142,11 @@ a:hover,a:focus-visible{text-decoration:underline}
     <li><b>NDDC levy.</b> The 3% rate is unverified. The model deducts it for both hydrocarbon tax and company income tax, on a reading that it is not disallowed in NTA s.21 and can qualify under s.20(1). That reading is not confirmed.</li>
     <li><b>Simplifications.</b> Yearly average production stands in for the monthly royalty test. Capital allowances follow the Fifth Schedule (20% a year for four years, 19% in the fifth, 1% retained). Prices are held flat for the whole life. No production sharing contracts and no minimum tax.</li>
   </ul>
+  <details style="margin-top:16px">
+    <summary>Statutory source register &mdash; every parameter, one row each</summary>
+    <p class="sub" style="margin-top:10px">Generated from <code>src/params.ts</code> by <code>scripts/build-source-register.ts</code>, so it can't drift out of sync with the engine. <span id="registerCounts"></span> URL and date-checked are intentionally blank: Claude has not read the gazetted Acts directly and will not fabricate citation links &mdash; filling those in against the primary text is Charles's job.</p>
+    <div class="scroll"><table class="tbl" id="register"></table></div>
+  </details>
   <span class="infowrap" style="margin-top:16px">
     <button class="infobtn" type="button" aria-expanded="false" aria-controls="methodnote">i</button>
     <span class="infopop" id="methodnote" role="note" hidden>Not tax or legal advice. Results change with the archetype inputs, so treat the shape of the curves as the finding, not the exact figures.</span>
@@ -182,6 +188,7 @@ a:hover,a:focus-visible{text-decoration:underline}
   });
 })();
 </script>
+<script src="/page/source-register.js"></script>
 <script>
 const ROWS = [["Onshore",10,-352.7,-396.4,35.2],["Onshore",15,-220.9,-275.7,46.3],["Onshore",20,-89.0,-156.3,58.8],["Onshore",25,42.9,-55.7,90.0],["Onshore",30,174.7,28.1,138.1],["Onshore",35,306.6,93.2,204.9],["Onshore",40,438.5,153.8,276.2],["Onshore",45,570.3,203.0,358.8],["Onshore",50,702.2,252.1,441.6],["Onshore",55,834.1,301.1,524.4],["Onshore",60,965.9,350.0,607.4],["Onshore",65,1097.8,397.6,691.7],["Onshore",70,1229.7,444.0,777.1],["Onshore",75,1361.5,489.8,863.2],["Onshore",80,1493.4,535.0,949.9],["Onshore",85,1625.3,579.8,1037.0],["Onshore",90,1757.1,624.1,1124.5],["Onshore",95,1889.0,668.0,1212.5],["Onshore",100,2020.9,711.5,1300.8],["Onshore",105,2152.7,754.6,1389.6],["Onshore",110,2284.6,797.3,1478.8],["Onshore",115,2416.5,839.6,1568.4],["Onshore",120,2548.3,881.4,1658.4],["Onshore",125,2680.2,922.9,1748.8],["Onshore",130,2812.1,963.9,1839.7],["Onshore",135,2943.9,1004.5,1930.9],["Onshore",140,3075.8,1044.7,2022.6],["Onshore",145,3207.7,1084.4,2114.7],["Onshore",150,3339.5,1123.8,2207.2],["Shallow water",10,-1635.8,-1781.9,116.1],["Shallow water",15,-1329.3,-1505.4,146.0],["Shallow water",20,-1022.9,-1229.0,176.2],["Shallow water",25,-716.4,-954.0,207.6],["Shallow water",30,-409.9,-681.7,241.8],["Shallow water",35,-103.4,-429.4,296.0],["Shallow water",40,203.0,-215.3,388.3],["Shallow water",45,509.5,-41.1,520.6],["Shallow water",50,816.0,95.1,690.9],["Shallow water",55,1122.5,220.5,872.0],["Shallow water",60,1428.9,338.9,1060.1],["Shallow water",65,1735.4,448.0,1257.4],["Shallow water",70,2041.9,553.9,1458.0],["Shallow water",75,2348.4,657.5,1660.9],["Shallow water",80,2654.9,759.8,1865.1],["Shallow water",85,2961.3,861.0,2070.4],["Shallow water",90,3267.8,961.2,2276.7],["Shallow water",95,3574.3,1060.4,2483.9],["Shallow water",100,3880.8,1158.7,2692.1],["Shallow water",105,4187.2,1256.0,2901.2],["Shallow water",110,4493.7,1352.4,3111.3],["Shallow water",115,4800.2,1447.8,3322.4],["Shallow water",120,5106.7,1542.3,3534.4],["Shallow water",125,5413.1,1635.8,3747.3],["Shallow water",130,5719.6,1728.4,3961.2],["Shallow water",135,6026.1,1820.1,4176.0],["Shallow water",140,6332.6,1910.8,4391.8],["Shallow water",145,6639.0,2000.5,4608.5],["Shallow water",150,6945.5,2089.4,4826.2],["Deepwater",10,-6096.6,-6568.2,349.5],["Deepwater",15,-5076.1,-5609.5,411.2],["Deepwater",20,-4055.6,-4654.3,476.6],["Deepwater",25,-3035.1,-3736.4,579.2],["Deepwater",30,-2014.5,-2819.0,682.4],["Deepwater",35,-994.0,-1947.6,831.5],["Deepwater",40,26.5,-1215.7,1120.1],["Deepwater",45,1047.0,-578.9,1503.8],["Deepwater",50,2067.6,-46.7,1992.2],["Deepwater",55,3088.1,423.4,2542.6],["Deepwater",60,4108.6,856.0,3130.5],["Deepwater",65,5129.1,1269.4,3737.6],["Deepwater",70,6149.7,1665.8,4361.8],["Deepwater",75,7170.2,2049.8,4998.3],["Deepwater",80,8190.7,2417.1,5651.6],["Deepwater",85,9211.2,2777.7,6311.5],["Deepwater",90,10231.8,3132.2,6977.5],["Deepwater",95,11252.3,3483.0,7647.2],["Deepwater",100,12272.8,3830.7,8320.0],["Deepwater",105,13293.3,4174.4,8996.9],["Deepwater",110,14313.9,4514.8,9677.0],["Deepwater",115,15334.4,4852.2,10360.1],["Deepwater",120,16354.9,5186.7,11046.2],["Deepwater",125,17375.4,5518.1,11735.2],["Deepwater",130,18396.0,5846.6,12427.3],["Deepwater",135,19416.5,6172.1,13122.3],["Deepwater",140,20437.0,6494.6,13820.3],["Deepwater",145,21457.5,6814.1,14521.3],["Deepwater",150,22478.1,7130.7,15225.3]]; // [archetype, price, pvPre $m, pvNet $m, pvTake $m]
 const ARCH = [
@@ -312,6 +319,23 @@ function lineChart(host, o){
   let d = "<thead><tr><th>Field</th><th>Price $/bbl</th><th>Field value</th><th>Company value</th><th>Govt take</th><th>Take share</th></tr></thead><tbody>";
   ROWS.forEach(r => d += `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${money(r[2])}</td><td>${money(r[3])}</td><td>${money(r[4])}</td><td>${r[2] > 0 ? (r[4]/r[2]*100).toFixed(1) + "%" : "n/a"}</td></tr>`);
   document.getElementById("data").innerHTML = d + "</tbody>";
+})();
+
+/* Statutory source register */
+(function(){
+  if (typeof SOURCE_REGISTER === "undefined") return;
+  var DOT = {verified:"var(--ink3)", unverified:"var(--s1)", assumption:"var(--s2)"};
+  var counts = {verified:0, unverified:0, assumption:0};
+  SOURCE_REGISTER.forEach(function(r){ counts[r.status]++; });
+  document.getElementById("registerCounts").textContent =
+    counts.verified+" verified, "+counts.unverified+" unverified, "+counts.assumption+" assumption, of "+SOURCE_REGISTER.length+" parameters.";
+  var h = "<thead><tr><th>Parameter</th><th>Value</th><th>Act</th><th>Section</th><th>Status</th><th>Source note</th></tr></thead><tbody>";
+  SOURCE_REGISTER.forEach(function(r){
+    h += "<tr><td>"+r.key+"</td><td>"+r.value+"</td><td>"+r.act+"</td><td>"+r.section+"</td>"+
+      "<td><span class=\"dot\" style=\"background:"+DOT[r.status]+"\"></span>"+r.status+"</td>"+
+      "<td style=\"max-width:40ch\">"+r.source+"</td></tr>";
+  });
+  document.getElementById("register").innerHTML = h + "</tbody>";
 })();
 </script>
 

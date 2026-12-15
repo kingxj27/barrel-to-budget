@@ -51,6 +51,7 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 | `data/Nigerian_Petroleum_Fiscal_Terms_PIA_v2.xlsx` | Fiscal terms table, change log, open questions |
 | `data/raw/`, `data/clean/`, `scripts/clean_payments.py` | Payments data (company and government revenue streams, 1999-2021) and the cleaned oil and gas table |
 | `docs/eda/`, `scripts/eda_payments.py` | Payments EDA behind the Insights tab |
+| `scripts/build-source-register.ts`, `docs/source-register.md`/`.json` | Every parameter in `src/params.ts`, flattened with its Act, section and a confidence tier derived from status. Rerun after any change to `src/params.ts`; also renders on the Method page |
 | `page/` | The front end — see "The interface" above |
 
 ## How the work is split
@@ -66,13 +67,14 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 - Deep offshore pays hydrocarbon tax (NTA s.65(1), s.65(4) keeps only the frontier exemption) — this is now verified against the text; the frontier exemption itself is still an assumption pending a fuller read of NTA ss.65-69
 - NDDC deductibility for CIT is an assumption (not confirmed against case law or FIRS practice); the NDDC 3% rate is unverified
 - Production sharing contracts are not modelled; the deepwater archetype covers licence terms only
-- The Ogbele what-if is a comparison, not a validation — the PIA did not apply in 2017 or 2018. Known unreconciled gaps: 2018 barrels (1.30m implied vs 1.2m reported sold), a $60.3m 2018 company-income-tax line in the payments table that neither the annual report nor the model supports, and payments-table royalty running below the reported royalty line
+- The Ogbele what-if is a counterfactual, not a validation — the PIA did not apply in 2017 or 2018, and the Nigeria Tax Act 2025 is not in force until 1 January 2026, so every historical comparison assumes rules that did not exist yet. Known unreconciled gaps: 2018 barrels (1.30m implied vs 1.2m reported sold), a $60.3m 2018 company-income-tax line in the payments table that neither the annual report nor the model supports, and payments-table royalty running below the reported royalty line
 - Payments data is only usable year-over-year for 2017, 2018 and 2021 — 2019 has a naira-conversion error, 2020 has no rows
 - Not tax or legal advice
 
 ## Next steps
 
 1. Charles to rewrite the Story tab's chapter copy and the Insights tab's "so what" lines in his own voice — both were drafted by Claude from the EDA summary and pitch notes.
-2. Settle the remaining open questions against the NTA text and PSC provisions (frontier HCT exemption, NDDC rate and deductibility).
-3. All three agreed extras are done, in the calculator below the stats: the "who gains, who loses" price read-out, the side-by-side scenario comparison ("Save this as Case A, to compare"), and the one-page summary ("Copy one-page summary" to clipboard, "Save as PDF" via the browser's print dialog).
-4. Validate the implied government take against further NEITI receipts beyond Ogbele.
+2. Charles to fill in the URL and date-checked columns of the statutory source register (Method page, or `docs/source-register.md`) against the primary legal text — Claude generated the register from `src/params.ts` but has not read the gazetted Acts directly, so those two columns are deliberately left blank rather than guessed.
+3. Settle the remaining open questions against the NTA text and PSC provisions (frontier HCT exemption, NDDC rate and deductibility) — the register's "Low confidence" and "Medium confidence" rows are exactly these.
+4. All three agreed extras are done, in the calculator below the stats: the "who gains, who loses" price read-out, the side-by-side scenario comparison ("Save this as Case A, to compare"), and the one-page summary ("Copy one-page summary" to clipboard, "Save as PDF" via the browser's print dialog).
+5. Validate the implied government take against further NEITI receipts beyond Ogbele.

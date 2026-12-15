@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barrel to Budget — Executive Summary</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#a8b99a; --surface:#f6f1e4; --ink:#15191d; --ink2:#4a5057; --ink3:#6b7178; --rule:#4b5142;
+  --s1:#5c7a8a; --s2:#c17a3d; --s3:#6b8a5a; --warn:#a15c00; --warnbg:#fdf3e2;
+  --f-display:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#292d29; --surface:#343834; --ink:#eceeef; --ink2:#bfc3c6; --ink3:#9aa0a5; --rule:#3d413d;
+  --s1:#7fa0b0; --s2:#d4935c; --s3:#8bab79; --warn:#f0b35a; --warnbg:#2b2417; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#292d29; --surface:#343834; --ink:#eceeef; --ink2:#bfc3c6; --ink3:#9aa0a5; --rule:#3d413d;
+  --s1:#7fa0b0; --s2:#d4935c; --s3:#8bab79; --warn:#f0b35a; --warnbg:#2b2417; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 56px}
+main{max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:28px;
+  background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:clamp(20px,4vw,44px)}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;letter-spacing:-.01em;margin:0}
+p,ul{margin:0}
+.home{font-size:13px;color:var(--ink3);text-decoration:none}
+.home:hover{text-decoration:underline}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.15;text-wrap:balance}
+.dateline{color:var(--ink3);font-size:13px;margin-top:4px}
+.question{font-size:1.05rem;color:var(--ink2);font-style:italic;border-left:3px solid var(--s1);padding-left:14px;margin-top:4px}
+section{display:flex;flex-direction:column;gap:10px;padding-top:22px;border-top:1px solid var(--rule)}
+section:first-of-type{border-top:0;padding-top:0}
+h2{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--s1)}
+.lede{color:var(--ink2)}
+.findings{display:flex;flex-direction:column;gap:14px}
+.finding{display:flex;gap:12px}
+.finding .n{font-family:var(--f-display);font-weight:700;font-size:1.3rem;color:var(--s1);flex:none;width:28px}
+.finding b{display:block;margin-bottom:3px}
+.finding p{color:var(--ink2);font-size:.95rem}
+.gapscroll{overflow-x:auto}
+.gap{width:100%;min-width:420px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+.gap th,.gap td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.gap th:first-child,.gap td:first-child{text-align:left}
+.gap thead th{font:500 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.gap td.big{font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.viznote{font-size:13px;color:var(--ink3);font-style:italic;margin-top:6px}
+ul.plain{padding-left:1.1em;display:flex;flex-direction:column;gap:8px;color:var(--ink2);font-size:.95rem}
+.rec{background:var(--warnbg);border-left:3px solid var(--warn);padding:12px 14px;border-radius:4px;color:var(--ink);font-size:.92rem}
+.recs{display:flex;flex-direction:column;gap:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{all:unset;cursor:pointer;font:500 13px var(--f-body);min-height:36px;padding:0 16px;border-radius:999px;
+  border:2px solid var(--rule);background:var(--surface);color:var(--ink2);display:inline-flex;align-items:center}
+button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+footer{font-size:12px;color:var(--ink3);line-height:1.6}
+@media print{
+  body{background:#fff;padding:0}
+  main{border:0;max-width:none;padding:0}
+  .actions,.home{display:none!important}
+}
+</style></head><body>
+<main>
+<header>
+  <a class="home" href="/page/dashboard/index.html" target="_top">&larr; Barrel to Budget</a>
+  <div class="eyebrow" style="margin-top:10px">Executive summary &middot; Nigeria upstream oil</div>
+  <h1>Who keeps the barrel: how the PIA 2021 and Nigeria Tax Act 2025 split oil-field revenue</h1>
+  <p class="dateline">Barrel to Budget &middot; a field-level model &middot; prepared from the project's own calculator and source register</p>
+  <p class="question">How does Nigeria's petroleum fiscal framework distribute oil-field revenue between government and operators across different oil-price environments?</p>
+</header>
+
+<section>
+  <h2>The problem</h2>
+  <p class="lede">Crude once supplied the large majority of Nigeria's federal government revenue; it is now a much smaller share, even though the barrels and the taxes on them still shape the budget. The Petroleum Industry Act 2021 and the Nigeria Tax Act 2025 (effective 1 January 2026) rewrote how a barrel's value is split between government and the company that produces it &mdash; royalty, hydrocarbon tax, company income tax, a development levy, and the NDDC contribution, layered on top of each other. This project asks a narrower, answerable question: for one field, in one year, how much does government actually take, and how does that change with the oil price and the kind of field it is?</p>
+</section>
+
+<section>
+  <h2>Methodology</h2>
+  <p class="lede">A TypeScript engine (<code>src/engine.ts</code>) computes every component &mdash; royalty tranches, the 65% hydrocarbon-tax cost-price cap, company income tax, the development levy, HCDT and the NDDC contribution &mdash; from 40 parameters (<code>src/params.ts</code>), each one tagged verified, unverified or assumption with its statutory source. Three illustrative archetypes (onshore, shallow water, deepwater) are run across oil prices from $10 to $150 a barrel over the field's whole life; a real field, Ogbele, is run as a counterfactual against its 2017 and 2018 reported payments, with the explicit caveat that neither Act applied in those years. The full statutory source register and the PIA/NTA regime distinction are published on the Method and assumptions page.</p>
+</section>
+
+<section>
+  <h2>Three findings</h2>
+  <div class="findings">
+    <div class="finding">
+      <span class="n">1</span>
+      <div><b>Government take is sensitive to oil price &mdash; and far more so for large, capital-intensive fields than small ones.</b>
+      <p>Present-valued over the field's life, deepwater's government take runs from 96% of pre-fiscal profit at $50 a barrel down to 68% at $150. Onshore barely moves over the same range, 63% to 66%. The reason is structural, not incidental: royalty is a flat share of production regardless of price, so it dominates a small onshore field's economics at every price point, while deepwater's much larger profit pool means hydrocarbon tax and company income tax &mdash; both profit-based &mdash; do the heavy lifting once prices rise and costs are recovered.</p></div>
+    </div>
+    <div class="finding">
+      <span class="n">2</span>
+      <div><b>Royalty creates a real gap between when a field breaks even and when the company does.</b>
+      <p>Because royalty is owed on every barrel whether or not the field is profitable, the company only clears zero at a higher price than the field itself does &mdash; a premium of $5 a barrel onshore, $10 shallow water, $11 deepwater (table below). That premium is the fiscal regime's own entry cost, before a company sees a dollar of return.</p></div>
+    </div>
+    <div class="finding">
+      <span class="n">3</span>
+      <div><b>Fiscal outcomes differ considerably across field types, in both scale and price sensitivity.</b>
+      <p>The break-even premium roughly doubles from onshore to deepwater, and so does exposure to price: deepwater's take share swings by about 29 percentage points across the tested range, shallow water by about 15, onshore by about 3. A one-size assessment of "government take" misses this &mdash; the right number depends heavily on which kind of field is being asked about.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Visualisation</h2>
+  <div class="gapscroll"><table class="gap">
+    <thead><tr><th>Field</th><th>Field breaks even</th><th>Company breaks even</th><th>Premium</th></tr></thead>
+    <tbody>
+      <tr><td><span class="dot" style="background:var(--s1)"></span>Onshore</td><td>$23</td><td class="big">$28</td><td>+$5</td></tr>
+      <tr><td><span class="dot" style="background:var(--s2)"></span>Shallow water</td><td>$37</td><td class="big">$47</td><td>+$10</td></tr>
+      <tr><td><span class="dot" style="background:var(--s3)"></span>Deepwater</td><td>$40</td><td class="big">$50</td><td>+$11</td></tr>
+    </tbody>
+  </table></div>
+  <p class="viznote">The price a field needs to recover its capital, versus the higher price the company needs to clear zero after royalty and tax. Full sensitivity and break-even charts are on the explainer page.</p>
+</section>
+
+<section>
+  <h2>Key limitations</h2>
+  <ul class="plain">
+    <li><b>The Ogbele comparison is a counterfactual, not a validation.</b> The PIA did not apply in 2017 or 2018, and the Nigeria Tax Act 2025 is not in force until 1 January 2026, so the what-if assumes rules that did not exist yet in those years.</li>
+    <li><b>Production sharing contracts are not modelled;</b> the deepwater archetype covers licence terms only.</li>
+    <li><b>Two parameters rest on assumptions, not confirmed text:</b> the frontier HCT exemption and NDDC deductibility for company income tax. Both are flagged Low confidence in the source register.</li>
+    <li><b>The NDDC rate (3%) is unverified</b> &mdash; taken from an early draft of the NDDC Act, not the Act itself.</li>
+    <li><b>Payments data is only usable year-over-year for 2017, 2018 and 2021;</b> 2019 has a naira-conversion error and 2020 has no rows.</li>
+    <li>Not tax or legal advice.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Recommendations</h2>
+  <div class="recs">
+    <p class="rec"><b>For an investment read:</b> underwrite the break-even premium, not just the break-even price &mdash; it is largest exactly where capex is largest (deepwater), and the calculator's own sensitivity tool can stress-test it against a specific field's cost structure before committing.</p>
+    <p class="rec"><b>For a policy or revenue-forecasting read:</b> because royalty is a flat share of production, government's realised take does not fall to zero even in a loss-making year for the company &mdash; a floor worth quantifying against further real receipts beyond the single Ogbele comparison.</p>
+    <p class="rec"><b>For this project:</b> the two open assumptions (frontier HCT, NDDC deductibility) should be settled against the primary NTA text, and the model should be checked against further NEITI receipts as they become available.</p>
+  </div>
+</section>
+
+<div class="actions">
+  <button type="button" onclick="window.print()">Save as PDF</button>
+  <a href="/page/dashboard/index.html" target="_top" style="text-decoration:none"><button type="button">Back to the dashboard</button></a>
+</div>
+
+<footer>Barrel to Budget &middot; a field-level model of the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025. Not tax or legal advice.</footer>
+</main>
+</body></html>

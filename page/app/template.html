@@ -81,6 +81,12 @@ summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:
 .comparerow2 .cl{font-size:13px;color:var(--ink2)}
 .comparerow2 .cv{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px}
 .comparediff{font-size:13px;color:var(--ink2);margin-top:4px;font-style:italic}
+details.sens{border:2px solid var(--rule);border-radius:10px;padding:14px}
+details.sens .scroll{overflow-x:auto}
+.sensTable{width:auto;min-width:480px}
+.sensTable th,.sensTable td{white-space:nowrap;padding:6px 10px 6px 0}
+.sensTable .now td{font-weight:600;background:var(--accsoft)}
+.sensbar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
 .sharerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 @media print{
   body{background:#fff;color:#000;padding:0}
@@ -133,6 +139,20 @@ a:hover,a:focus-visible{text-decoration:underline}
  <div class="tbl" id="tbl" hidden></div>
  <p class="note" id="cmp" hidden></p>
  <p class="note" id="areanote" hidden></p>
+ <details class="sens">
+  <summary>Sensitivity analysis</summary>
+  <p class="sub" style="margin-top:10px;font-size:13px">Hold every other input at today's settings; vary one at a time (&minus;40% to +40%) and watch government take and company net cash move. Royalty rate scales all tranche and price-royalty rates together; cost-price cap scales the 65% hydrocarbon-tax deduction limit.</p>
+  <select id="sensVar" style="max-width:280px;margin:8px 0">
+   <option value="price">Oil price, $ a barrel</option>
+   <option value="bpd">Barrels a day</option>
+   <option value="opex">Operating cost, $ a barrel</option>
+   <option value="allow">Capital allowance, $m a year</option>
+   <option value="nddc">NDDC budget, $m</option>
+   <option value="royalty">Royalty rate (all tranches)</option>
+   <option value="costcap">Cost-price cap (hydrocarbon tax)</option>
+  </select>
+  <div class="scroll"><table class="tbl sensTable" id="sensTable"></table></div>
+ </details>
  <details><summary>Assumptions behind this result</summary><div class="flags" id="flags"></div><p class="note" style="margin-top:10px">This result alone, not the model's method. <a href="/page/index.html#method">Read the full method and assumptions →</a></p></details>
  <div class="sharerow">
   <button id="copySum" type="button">Copy one-page summary</button>
@@ -191,6 +211,60 @@ function crossoverPrice(){
  for(var i=0;i<40;i++){var mid=(lo+hi)/2,dMid=diff(mid);if((dMid>=0)===signLo){lo=mid}else{hi=mid}}
  return{price:(lo+hi)/2,companyAheadBelow:signLo}
 }
+function rawInputs(){
+ return {price:num("price"),bpd:num("bpd"),opex:num("opex"),allow:num("allow"),
+  capex:$("capex").value===""?null:num("capex"),nddc:num("nddc"),
+  area:$("area").value,lic:$("lic").value,yr:Math.round(num("yr"))||2026,
+  cum:num("cum"),conv:$("conv").checked};
+}
+function fieldFromRaw(raw){
+ return {area:raw.area,licence:raw.lic,barrelsPerDay:raw.bpd,daysInYear:365,fiscalPriceUsd:raw.price,
+  opexUsd:raw.opex*raw.bpd*365,capitalAllowanceUsd:raw.allow*1e6,
+  capexCashUsd:raw.capex===null?undefined:raw.capex*1e6,
+  nddcBudgetUsd:raw.nddc*1e6,cumulativeBarrelsBefore:raw.cum*1e6,assessmentYear:raw.yr,convertedLease:raw.conv};
+}
+function paramsWithRoyaltyMultiplier(mult){
+ var p=JSON.parse(JSON.stringify(E.DEFAULT_PARAMS));
+ ["onshore","shallow","deep","frontier","smallTier1Rate","smallTier2Rate","deepBelowThresholdRate"].forEach(function(k){
+  p.royaltyTerrain[k].value=E.DEFAULT_PARAMS.royaltyTerrain[k].value*mult;
+ });
+ p.priceRoyalty.rateAtMid.value=E.DEFAULT_PARAMS.priceRoyalty.rateAtMid.value*mult;
+ p.priceRoyalty.rateAtHigh.value=E.DEFAULT_PARAMS.priceRoyalty.rateAtHigh.value*mult;
+ return p;
+}
+function paramsWithCostCapMultiplier(mult){
+ var p=JSON.parse(JSON.stringify(E.DEFAULT_PARAMS));
+ p.costPriceRatio.cap.value=Math.min(1,E.DEFAULT_PARAMS.costPriceRatio.cap.value*mult);
+ return p;
+}
+var SENS_STEPS=[-40,-20,-10,0,10,20,40];
+var SENS_LABEL={price:"Oil price",bpd:"Barrels a day",opex:"Operating cost",allow:"Capital allowance",
+ nddc:"NDDC budget",royalty:"Royalty rate",costcap:"Cost-price cap"};
+function runSensitivity(varKey){
+ var raw=rawInputs();
+ return SENS_STEPS.map(function(pct){
+  var mult=1+pct/100, field, params=E.DEFAULT_PARAMS;
+  if(varKey==="royalty"){field=fieldFromRaw(raw);params=paramsWithRoyaltyMultiplier(mult)}
+  else if(varKey==="costcap"){field=fieldFromRaw(raw);params=paramsWithCostCapMultiplier(mult)}
+  else{var raw2=Object.assign({},raw);raw2[varKey]=(raw[varKey]||0)*mult;field=fieldFromRaw(raw2)}
+  var res=E.computeYear(field,params);
+  return {pct:pct,take:res.governmentTake,net:res.companyNetCash,rev:res.revenue};
+ });
+}
+function renderSensitivity(){
+ var sel=$("sensVar"); if(!sel)return;
+ var rows=runSensitivity(sel.value);
+ var maxAbs=Math.max.apply(null,rows.map(function(r){return Math.max(Math.abs(r.take),Math.abs(r.net))}))||1;
+ var h="<thead><tr><th>Change</th><th>"+SENS_LABEL[sel.value]+"</th><th>Government take</th><th>Company net cash</th></tr></thead><tbody>";
+ rows.forEach(function(r){
+  var takeW=Math.max(2,Math.abs(r.take)/maxAbs*100), netW=Math.max(2,Math.abs(r.net)/maxAbs*100);
+  h+="<tr"+(r.pct===0?' class="now"':"")+"><td>"+(r.pct>0?"+":"")+r.pct+"%</td>"+
+   "<td class=\"n\">"+(r.pct===0?"today":"")+"</td>"+
+   "<td class=\"n\"><span class=\"sensbar\" style=\"width:"+takeW+"px;background:var(--s2)\"></span>"+m(r.take)+"</td>"+
+   "<td class=\"n\"><span class=\"sensbar\" style=\"width:"+netW+"px;background:var(--s3)\"></span>"+m(r.net)+"</td></tr>";
+ });
+ $("sensTable").innerHTML=h+"</tbody>";
+}
 function fill(p){
  $("price").value=p.price;$("bpd").value=p.bpd;$("opex").value=p.opex;$("area").value=p.area;$("lic").value=p.lic;
  $("allow").value=p.allow;$("capex").value=p.capex;$("nddc").value=p.nddc;$("yr").value=p.yr;$("cum").value=p.cum;$("conv").checked=p.conv;
@@ -247,6 +321,7 @@ function render(){
  if(f.area==="deep"||f.area==="frontier"){an.hidden=false;an.textContent=(f.area==="deep"?"Deep offshore: ":"Frontier: ")+"licence terms only. Production sharing contracts are a separate regime and are not modelled here."}else an.hidden=true;
  $("flags").innerHTML=r.flags.length?r.flags.map(function(g){return '<div class="flag"><span class="chip '+g.status+'">'+g.status+'</span><span class="mono">'+g.key+'</span><br>'+esc(g.source)+'</div>'}).join(""):"All parameters used are verified.";
  lastF=f;lastRev=rev;lastTake=take;lastShare=share;
+ renderSensitivity();
 }
 var vals_=[];
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
@@ -278,6 +353,7 @@ function buildSummary(){
 function load(k){cur=PRE[k];edited=false;fill(cur);$("p18").setAttribute("aria-pressed",k==="p18");$("p17").setAttribute("aria-pressed",k==="p17");$("p18").className=k==="p18"?"primary":"";$("p17").className=k==="p17"?"primary":"";render()}
 $("p18").onclick=function(){load("p18")};$("p17").onclick=function(){load("p17")};
 ["price","bpd","opex","area","lic","allow","capex","nddc","yr","cum","conv"].forEach(function(id){$(id).addEventListener("input",function(){edited=true;render()});$(id).addEventListener("change",function(){edited=true;render()})});
+$("sensVar").addEventListener("change",renderSensitivity);
 $("tv").onclick=function(){var on=$("tbl").hidden;$("tbl").hidden=!on;$("tv").setAttribute("aria-pressed",on);$("tv").textContent=on?"Hide table":"View as table"};
 $("snap").onclick=function(){
  if(snapA){snapA=null;$("snap").textContent="Save this as Case A, to compare"}

@@ -10,9 +10,9 @@ Run: `npm install`, `npx vitest run`, `npx tsx scripts/sweep.ts`.
 ## Rules the code follows (do not change without Charles's say-so)
 - Government take = royalty + HCT + CIT + development levy + NDDC. HCDT is counted separately (not in take).
 - Royalty: tranches by area (onshore 5% / 7.5% / 15% above 10,000 bopd; deep 5% to 50,000 then 7.5%) plus price royalty (0% at or below $50, 5% at $100, 10% at $150, +2% a year indexation from 2021). Additive.
-- HCT 30% PML, 15% PPL. Applies to deep offshore (NTA s.65(1), s.65(4) keeps only frontier exemption). 65% cost-price cap on opex, capital allowances and carried excess. Royalty, HCDT, rents, NDDC outside the cap.
+- HCT 30% PML, 15% PPL. Applies to deep offshore (NTA s.65(1)); frontier exemption confirmed, NTA s.65(4) (Act No. 7 of 2025). 65% cost-price cap on opex, capital allowances and carried excess. Royalty, HCDT, rents, NDDC outside the cap.
 - CIT 30%, development levy 4% (not on HCT profits). HCT not deductible for CIT.
-- NDDC deductible for CIT is an ASSUMPTION (NTA s.21 does not expressly disallow, s.20(1) can allow). Rate 3% unverified.
+- NDDC deductible for CIT is VERIFIED: NTA s.68(1)(h) expressly names Niger Delta Development Commission contributions as deductible; s.21 does not disallow it. Rate 3% (NDDC Act s.14(2)(b)) is VERIFIED against the signed Act, not a draft.
 - Every parameter in `src/params.ts` has status verified / unverified / assumption. Keep that system.
 
 ## Key results (must still reproduce)

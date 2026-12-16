@@ -201,8 +201,6 @@ describe("area rules and transparency", () => {
     const r = computeYear(toyField());
     const keys = r.flags.map((f) => f.key);
     expect(r.flags.every((f) => f.status !== "verified")).toBe(true);
-    expect(keys).toContain("nddc.rate");
-    expect(keys).toContain("nddc.deductibleCit");
     expect(keys).not.toContain("costPriceRatio.cap");
     expect(keys).not.toContain("royaltyTerrain.onshore");
   });
@@ -211,9 +209,21 @@ describe("area rules and transparency", () => {
     const r = computeYear(toyField({ area: "deep" }));
     expect(r.flags.map((f) => f.key)).not.toContain("hct.appliesTo.deep");
   });
+
+  it("no longer flags the frontier HCT exemption as an assumption (verified, NTA s.65(4))", () => {
+    const r = computeYear(toyField({ area: "frontier" }));
+    expect(r.flags.map((f) => f.key)).not.toContain("hct.appliesTo.frontier");
+  });
+
+  it("no longer flags NDDC rate or CIT deductibility as unverified (verified, NDDC Act s.14(2)(b) and NTA s.68(1)(h))", () => {
+    const r = computeYear(toyField());
+    const keys = r.flags.map((f) => f.key);
+    expect(keys).not.toContain("nddc.rate");
+    expect(keys).not.toContain("nddc.deductibleCit");
+  });
 });
 
-describe("NDDC deductibility for company income tax (assumption, NTA ss.20-21 reading)", () => {
+describe("NDDC deductibility for company income tax (verified, NTA s.68(1)(h))", () => {
   it("default: NDDC is deducted, so CIT base falls by the NDDC and take falls by 30% of it", () => {
     const hand = computeYear(toyField(), HAND_PARAMS);
     const dflt = computeYear(toyField());

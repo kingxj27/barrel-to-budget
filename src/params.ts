@@ -66,7 +66,7 @@ export interface Params {
   };
 }
 
-const NTA = "Nigeria Tax Act 2025 (NASS signed copy)";
+const NTA = "Nigeria Tax Act 2025 (Act No. 7 of 2025)";
 const P7 = "PIA Seventh Schedule Part III";
 const P6 = "PIA Sixth Schedule";
 
@@ -99,7 +99,7 @@ export const DEFAULT_PARAMS: Params = {
       onshore: { value: true, status: "verified", source: "PIA s.267: onshore and shallow water" },
       shallow: { value: true, status: "verified", source: "PIA s.267: onshore and shallow water" },
       deep: { value: true, status: "verified", source: `${NTA} s.65(1): Part applies to onshore, shallow water and deep offshore; s.65(4) keeps only the frontier exemption. PIA s.260(3) had excluded deep offshore too. Text seen in gazette excerpts; PSC treatment is separate and not modelled` },
-      frontier: { value: false, status: "assumption", source: `PIA s.260(3) puts frontier outside HCT; ${NTA} ss.65-69 not read. Open question Q6` },
+      frontier: { value: false, status: "verified", source: `${NTA} s.65(4): "This Part shall not apply to a frontier acreage until it is reclassified under section 68(3) of the Petroleum Industry Act." Confirms PIA s.260(3)'s frontier exemption carries over` },
     },
   },
   costPriceRatio: {
@@ -123,9 +123,9 @@ export const DEFAULT_PARAMS: Params = {
     deductibleCit: { value: true, status: "verified", source: "PIA s.257(1) and s.302(11)(b)(ii)" },
   },
   nddc: {
-    rate: { value: 0.03, status: "unverified", source: "NDDC Act s.14(2)(b) per original draft: 3% of annual budget. Act not read" },
+    rate: { value: 0.03, status: "verified", source: "NDDC Act s.14(2)(b): 3% of annual budget, confirmed against the signed Act text, not a draft" },
     deductibleHct: { value: true, status: "verified", source: "PIA s.263(1)(h) names the Niger Delta Development Commission; outside the cap" },
-    deductibleCit: { value: true, status: "assumption", source: "Reading of NTA ss.20-21 by the user: the NDDC contribution is not expressly disallowed in s.21 and can qualify under s.20(1). PIA s.302(11)(b) does not list it. Not confirmed against case law or FIRS practice. Open question Q8" },
+    deductibleCit: { value: true, status: "verified", source: `${NTA} s.68(1)(h) expressly lists contributions to "host communities' development trusts... Environmental Remediation Fund, Niger Delta Development Commission and other similar contributions" as deductible; s.21 does not disallow it, and s.82(1) separately lists approved HCDT/decommissioning/environmental-remediation contributions as deductible` },
   },
   cit: {
     rate: { value: 0.3, status: "verified", source: `${NTA}, s.56 (30%, may fall to 25% by presidential order)` },

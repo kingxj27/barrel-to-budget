@@ -87,6 +87,8 @@ Check: 226,295,795 + 2,628,000 + 134,476,205 = 363,400,000.
 - Production is a yearly average. The PIA tests monthly production, so a field that dips below 10,000 bopd in some months would pay a different mix.
 - Capital allowances are an input. The Fifth Schedule rates (20/20/20/20/19% with 1% retained) are not yet computed from a capex schedule.
 - No losses brought forward, no minimum tax (s.302(17) fiscal-price test), no PSC cost-oil mechanics (Q4).
-- Whether NDDC is deductible for CIT is an assumption (Q8).
+- Whether NDDC is deductible for CIT was an open question (Q8); now resolved, see the note below.
 
-> Note (14 November 2026): these numbers assume the NDDC levy is not deductible for company income tax. The model default now treats it as deductible (a reading of NTA ss.20-21). With the new default, Case A's government take is $1.35m lower. The tests pin this hand-calculation basis explicitly.
+> Note (14 November 2026): these numbers assume the NDDC levy is not deductible for company income tax. The model default now treats it as deductible. With the new default, Case A's government take is $1.35m lower. The tests pin this hand-calculation basis explicitly.
+>
+> Update (16 December 2026): Q8 is resolved. NTA s.68(1)(h) expressly lists Niger Delta Development Commission contributions as deductible, and s.21's disallowed-expenses list does not include it — the model's default was correct, now confirmed against the signed Act text rather than a reading of ss.20-21.

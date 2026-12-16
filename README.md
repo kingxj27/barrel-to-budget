@@ -67,8 +67,8 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 - Yearly average production stands in for the PIA's monthly royalty test
 - No PSC cost-oil mechanics, gas fields or minimum effective tax rate
 - Capital allowances are an input, not computed from a capex schedule
-- Deep offshore pays hydrocarbon tax (NTA s.65(1), s.65(4) keeps only the frontier exemption) — this is now verified against the text; the frontier exemption itself is still an assumption pending a fuller read of NTA ss.65-69
-- NDDC deductibility for CIT is an assumption (not confirmed against case law or FIRS practice); the NDDC 3% rate is unverified
+- Deep offshore pays hydrocarbon tax (NTA s.65(1)); the frontier exemption (NTA s.65(4), Act No. 7 of 2025) is confirmed against the signed text
+- NDDC deductibility for CIT is confirmed (NTA s.68(1)(h) expressly names NDDC contributions as deductible; s.21 does not disallow it); the NDDC 3% rate (NDDC Act s.14(2)(b)) is confirmed against the signed Act, not a draft
 - Production sharing contracts are not modelled; the deepwater archetype covers licence terms only
 - The Ogbele what-if is a counterfactual, not a validation — the PIA did not apply in 2017 or 2018, and the Nigeria Tax Act 2025 is not in force until 1 January 2026, so every historical comparison assumes rules that did not exist yet. Known unreconciled gaps: 2018 barrels (1.30m implied vs 1.2m reported sold), a $60.3m 2018 company-income-tax line in the payments table that neither the annual report nor the model supports, and payments-table royalty running below the reported royalty line
 - Payments data is only usable year-over-year for 2017, 2018 and 2021 — 2019 has a naira-conversion error, 2020 has no rows
@@ -76,9 +76,9 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 
 ## Next steps
 
-1. Charles to rewrite the Story tab's chapter copy and the Insights tab's "so what" lines in his own voice — both were drafted by Claude from the EDA summary and pitch notes.
+1. Done: Charles rewrote the Story tab's chapter copy and the Insights tab's "so what" lines in his own voice (both were originally drafted by Claude from the EDA summary and pitch notes).
 2. Charles to fill in the URL and date-checked columns of the statutory source register (Method page, or `docs/source-register.md`) against the primary legal text — Claude generated the register from `src/params.ts` but has not read the gazetted Acts directly, so those two columns are deliberately left blank rather than guessed.
-3. Settle the remaining open questions against the NTA text and PSC provisions (frontier HCT exemption, NDDC rate and deductibility) — the register's "Low confidence" and "Medium confidence" rows are exactly these.
+3. Done: the two open questions (frontier HCT exemption, NDDC rate and deductibility) are settled — see "Known limits" above. All 40 parameters in the source register are now Verified/High confidence. Still open: PSC provisions are not modelled at all (out of scope, not an open question to settle).
 4. All three agreed extras are done, in the calculator below the stats: the "who gains, who loses" price read-out, the side-by-side scenario comparison ("Save this as Case A, to compare"), and the one-page summary ("Copy one-page summary" to clipboard, "Save as PDF" via the browser's print dialog).
 5. Validate the implied government take against further NEITI receipts beyond Ogbele.
 6. From an outside reviewer's feedback, all done: the statutory source register (Method page), the sensitivity-analysis tool (Calculator page), the executive summary (Summary page, `page/summary.html`), and the deeper EDA pass (Insights page — composition over time, concentration across years, year-over-year growth, correlation, a principled outlier check, a category-level missing-data breakdown, and a reported-vs-modelled mix comparison; full workings in `docs/eda/EDA_summary.md`, Part 2).

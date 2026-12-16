@@ -172,7 +172,7 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
 /* Insights charts */
 .ichart{background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:18px;
   display:flex;flex-direction:column;gap:10px}
-.ichart h3{font-size:1.05rem;font-weight:600}
+.ichart h2{font-size:1.05rem;font-weight:600}
 .sowhat{color:var(--ink2);font-size:14px;font-style:italic}
 .note{color:var(--ink3);font-size:13px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2)}
@@ -312,7 +312,7 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
   </div>
 
   <div class="ichart">
-    <h3>Company payments and state in-kind sales, by year</h3>
+    <h2>Company payments and state in-kind sales, by year</h2>
     <p class="sowhat">So what: company payments swing with oil prices and production, not with policy &mdash; the 2008 and 2011&ndash;13 peaks track price cycles, not a tax change.</p>
     <div class="legend"><span><i class="sw" style="background:var(--s3)"></i>Company fiscal payment</span><span><i class="sw" style="background:var(--s4)"></i>State sales / in-kind (not a company payment)</span></div>
     <div class="ybars" id="chartYear" role="img" aria-label="Company payments and state in-kind sales by year, 1999 to 2021"></div>
@@ -320,7 +320,7 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
   </div>
 
   <div class="ichart">
-    <h3>Royalty against petroleum profit tax</h3>
+    <h2>Royalty against petroleum profit tax</h2>
     <p class="sowhat">So what: royalty, charged on production, used to run well below profit tax &mdash; until 2021, when royalty overtook it for the first time in the table.</p>
     <div class="legend"><span><i class="sw" style="background:var(--s2)"></i>Petroleum profit tax</span><span><i class="sw" style="background:var(--s1)"></i>Royalty</span></div>
     <div class="ybars" id="chartRoyalty" role="img" aria-label="Royalty against petroleum profit tax by year, 1999 to 2021"></div>
@@ -328,13 +328,13 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
   </div>
 
   <div class="ichart">
-    <h3>Where company payments went, 1999&ndash;2021</h3>
+    <h2>Where company payments went, 1999&ndash;2021</h2>
     <p class="sowhat">So what: profit tax and royalty alone are 80% of everything paid &mdash; the other twelve categories combined are a fifth.</p>
     <div class="hbars" id="chartCategory" role="img" aria-label="Company payments by category, 1999 to 2021"></div>
   </div>
 
   <div class="ichart">
-    <h3>Who paid the most, 2018</h3>
+    <h2>Who paid the most, 2018</h2>
     <p class="sowhat">So what: five companies, of 65 paying that year, carried 53% of the bill &mdash; concentration this project's single-field model can't show.</p>
     <div class="hbars" id="chartTop2018" role="img" aria-label="Top payers in 2018"></div>
     <p class="note">Name cleaning caveat: "Mobil" appears under 6 spellings in the raw table. 2018 uses one spelling only, so this ranking is safe; a multi-year company trend would need the names cleaned first.</p>
@@ -342,7 +342,7 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
   </div>
 
   <div class="ichart">
-    <h3>Reported mix vs. the modelled regime</h3>
+    <h2>Reported mix vs. the modelled regime</h2>
     <p class="sowhat">So what: the PIA didn't just raise royalty, it added a whole new profit-based layer (hydrocarbon tax) alongside company income tax &mdash; so royalty's own share of the bill is modelled to fall, even though its rate went up.</p>
     <div class="hbarlabel">Historical, 1999&ndash;2021, old PPT-only regime</div>
     <div class="hbars" id="chartMixHist" role="img" aria-label="Historical category mix, 1999 to 2021"></div>

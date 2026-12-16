@@ -260,32 +260,32 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
 
   <div class="chapter">
     <h2>1. A shrinking share, a still-complicated bill</h2>
-    <p>However small oil's share of the federal budget has become, the rules for taxing a single barrel did not get simpler. The Petroleum Industry Act 2021 and, for deep offshore, the Nigeria Tax Act 2025 layer royalty, a hydrocarbon tax, company income tax and a development levy on top of each other, each with its own base and its own exceptions.</p>
+    <p>No matter how small oil's share of the federal budget has become, the rules remain the same for taxing a single barrel and it did not get simpler. The Petroleum Industry Act 2021 and, for deep offshore, the Nigeria Tax Act 2025 layer royalty, a hydrocarbon tax, company income tax and a development levy on top of each other, each with its own base and its own exceptions.</p>
   </div>
 
   <div class="chapter">
     <h2>2. The layers, in order</h2>
-    <p>Royalty comes off the top, whether or not the field is profitable. Hydrocarbon tax follows, capped at 65% of revenue in deductible costs. Company income tax and a 4% development levy apply to what's left, and a separate NDDC levy sits alongside. The calculator breaks a single field-year into exactly these pieces.</p>
+    <p>Royalty comes off the top, whether or not the field is profitable. Hydrocarbon tax follows, capped at 65% of revenue in deductible costs. Company income tax and a 4% development levy apply to what's left, and a separate NDDC levy sits alongside. The calculator breaks a single field year into exactly these pieces.</p>
     <button class="cta" data-goto="calculator">Open the calculator &rarr;</button>
   </div>
 
   <div class="chapter">
     <h2>3. One real field: Ogbele</h2>
     <p class="figure">PIA what-if $40.8m vs. reported paid $15.3m (2018)</p>
-    <p>Ogbele is a marginal Niger Delta field run by Aradel's subsidiary NDPR. The PIA did not exist in 2017 or 2018, so running those years through it is a what-if, not a validation &mdash; the gap is the size of what the model does not explain, not proof the new regime is heavier.</p>
+    <p>Ogbele is a marginal Niger Delta field run by Aradel's subsidiary NDPR. The PIA didnt exist in 2017 or 2018, so running those years through it is a what if and not a validation &mdash; the gap is the size of what the model does not explain, not proof the new regime is heavier.</p>
     <button class="cta" data-goto="ogbele">See the Ogbele comparison &rarr;</button>
   </div>
 
   <div class="chapter">
     <h2>4. The honest gap</h2>
-    <p>Three things keep the what-if from being a clean test: incentives and loss carry-forwards the model doesn't apply, a barrels-sold figure that doesn't reconcile to the reported revenue, and one payments-table line (2018 company income tax) that disagrees with both the annual report and the model, for reasons that are still unexplained. All three are listed, not hidden.</p>
+    <p>Three things hold to keep the what if from being a clean test: incentives and loss carry forwards the model doesn't apply, a barrels sold figure that doesn't reconcile to the reported revenue, and one payments table line (2018 company income tax) that disagrees with both the annual report and the model, for reasons that are still unexplained. All three are listed, not hidden to show transparency.</p>
   </div>
 
   <div class="chapter">
-    <h2>5. Break-even: two different prices</h2>
+    <h2>5. Breakeven: two different prices</h2>
     <p class="figure">Onshore $23 / $28 &middot; shallow $37 / $47 &middot; deepwater $40 / $50</p>
     <p>For each archetype, the field recovers its capital at the first price; the company only clears zero, after royalties and tax, at the second. That gap is the price premium the fiscal regime adds before a company sees a dollar.</p>
-    <button class="cta" data-goto="breakeven">See the break-even chart &rarr;</button>
+    <button class="cta" data-goto="breakeven">See the breakeven chart &rarr;</button>
   </div>
 
   <div class="chapter">
@@ -301,20 +301,20 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
 </section>
 
 <section class="panel" id="panel-insights">
-  <div class="panelhead"><h1>Insights</h1><p>From the cleaned payments table: 6,018 rows, 1999&ndash;2021, company fiscal payments and state in-kind sales. See <span class="mono">docs/eda/EDA_summary.md</span>.</p></div>
+  <div class="panelhead"><h1>Insights</h1><p>From the cleaned payments table: 6,018 rows, 1999&ndash;2021, company fiscal payments and state in kind sales. See <span class="mono">docs/eda/EDA_summary.md</span>.</p></div>
 
   <div class="stub limits">
-    <p><b>Data limits, up front.</b> 2020 has no rows at all. 2019 shows $0.21bn against $9&ndash;17bn in neighbouring years &mdash; a naira-conversion error, not a real collapse. Usable years for any year-over-year reading: 2017, 2018 and 2021. This is pre-PIA data: it frames the story and does not validate the calculator.</p>
+    <p><b>Data limits, up front.</b> 2020 has no rows at all. 2019 shows $0.21bn against $9&ndash;17bn in neighbouring years &mdash; a naira conversion error, not a real collapse. Usable years for any year over year reading: 2017, 2018 and 2021. This is pre PIA data: it frames the story and does not validate the calculator.</p>
   </div>
 
   <div class="stub limits">
-    <p><b>Deeper checks, done on request.</b> 2017&rarr;2018 company payments rose 77% &mdash; the only pair of usable years adjacent enough to call a year-over-year rate; 2018&rarr;2021 spans two years this table can't speak to, so it's a level change, not a YoY one. Royalty and profit tax correlate strongly in level (r=0.87) even while their ratio swings. A standard outlier rule (IQR fences) catches 11 smaller-category anomalies but misses both of the big ones already known by eye (2014, 2019) &mdash; their categories are too right-skewed for a mechanical fence to reach a near-zero reading. Category coverage ranges from 100% (royalty, profit tax) down to 23% (capital gains tax): absence below ~80% is normal, not an error. Full workings in <span class="mono">docs/eda/EDA_summary.md</span>, Part 2.</p>
+    <p><b>Deeper checks, done on request.</b> 2017&rarr;2018 company payments rose 77% &mdash; the only pair of usable years good enough to call a year over year rate; 2018&rarr;2021 spans two years this table can't speak to, so it's a level change, not a YoY one. Royalty and profit tax correlate strongly in level (r=0.87) even while their ratio swings. A standard outlier rule (IQR fences) catches 11 smaller category anomalies but misses both of the big ones already known by eye (2014, 2019) &mdash; their categories are too right skewed for a mechanical fence to reach a near-zero reading. Category coverage ranges from 100% (royalty, profit tax) down to 23% (capital gains tax): absence below ~80% is normal, not an error. Full workings in <span class="mono">docs/eda/EDA_summary.md</span>, Part 2.</p>
   </div>
 
   <div class="ichart">
     <h2>Company payments and state in-kind sales, by year</h2>
     <p class="sowhat">So what: company payments swing with oil prices and production, not with policy &mdash; the 2008 and 2011&ndash;13 peaks track price cycles, not a tax change.</p>
-    <div class="legend"><span><i class="sw" style="background:var(--s3)"></i>Company fiscal payment</span><span><i class="sw" style="background:var(--s4)"></i>State sales / in-kind (not a company payment)</span></div>
+    <div class="legend"><span><i class="sw" style="background:var(--s3)"></i>Company fiscal payment</span><span><i class="sw" style="background:var(--s4)"></i>State sales / in kind (not a company payment)</span></div>
     <div class="ybars" id="chartYear" role="img" aria-label="Company payments and state in-kind sales by year, 1999 to 2021"></div>
     <p class="note">* 2019 is unreliable (naira conversion error). 2020 has no rows at all. Hover a bar for the exact figure.</p>
   </div>
@@ -335,27 +335,27 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
 
   <div class="ichart">
     <h2>Who paid the most, 2018</h2>
-    <p class="sowhat">So what: five companies, of 65 paying that year, carried 53% of the bill &mdash; concentration this project's single-field model can't show.</p>
+    <p class="sowhat">So what: five companies, of 65 paying that year, carried 53% of the bill &mdash; concentration this project's single field model can't show.</p>
     <div class="hbars" id="chartTop2018" role="img" aria-label="Top payers in 2018"></div>
-    <p class="note">Name cleaning caveat: "Mobil" appears under 6 spellings in the raw table. 2018 uses one spelling only, so this ranking is safe; a multi-year company trend would need the names cleaned first.</p>
-    <p class="note">Not a one-off: 2017 had 53 paying entities and a 54.0% top-5 share; 2021 had 67 entities and 49.1%. Roughly half of each usable year's company payments comes from five companies.</p>
+    <p class="note">Name cleaning caveat: "Mobil" appears under 6 spellings in the raw table. 2018 uses one spelling only, so this ranking is safe; a multi year company trend would need the names cleaned first.</p>
+    <p class="note">Not a one off: 2017 had 53 paying entities and a 54.0% top 5 share; 2021 had 67 entities and 49.1%. Roughly half of each usable year's company payments comes from five companies.</p>
   </div>
 
   <div class="ichart">
     <h2>Reported mix vs. the modelled regime</h2>
-    <p class="sowhat">So what: the PIA didn't just raise royalty, it added a whole new profit-based layer (hydrocarbon tax) alongside company income tax &mdash; so royalty's own share of the bill is modelled to fall, even though its rate went up.</p>
-    <div class="hbarlabel">Historical, 1999&ndash;2021, old PPT-only regime</div>
+    <p class="sowhat">So what: the PIA didn't just raise royalty, it added a whole new profit based layer (hydrocarbon tax) alongside company income tax &mdash; so royalty's own share of the bill is modelled to fall, even though its rate went up.</p>
+    <div class="hbarlabel">Historical, 1999&ndash;2021, old PPT only regime</div>
     <div class="hbars" id="chartMixHist" role="img" aria-label="Historical category mix, 1999 to 2021"></div>
     <div class="hbarlabel">Modelled, Ogbele 2018 counterfactual under PIA/NTA at $74/bbl</div>
     <div class="hbars" id="chartMixModel" role="img" aria-label="Modelled category mix, Ogbele 2018 under PIA and NTA"></div>
-    <p class="note">Not a validation: one field at one price, against a 23-year economy-wide aggregate under a different, older regime. A structural comparison, not a statistical one &mdash; see Part 2 of the EDA summary.</p>
+    <p class="note">Not a validation: one field at one price, against a 23 year economy wide aggregate under a different, older regime. A structural comparison, not a statistical one &mdash; see Part 2 of the EDA summary.</p>
   </div>
 
   <div class="stub">
     <p class="next">What the model can't tell you.</p>
     <ul>
       <li>Nothing here is PIA-era: it's the old regime, shown to frame the story, not to check the calculator against.</li>
-      <li>Company-level trends across years need the name variants merged first (not done).</li>
+      <li>Company level trends across years need the name variants merged first (not done).</li>
       <li>Totals are as reported in the source table, not independently audited.</li>
     </ul>
   </div>
@@ -369,7 +369,7 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
 </section>
 
 <section class="panel" id="panel-breakeven">
-  <div class="panelhead"><h1>Break-even</h1><p>The price a field needs to recover its capital, the higher price the company needs to clear zero after tax, and how government's share of profit moves with price &mdash; for three illustrative fields.</p></div>
+  <div class="panelhead"><h1>Break even</h1><p>The price a field needs to recover its capital, the higher price the company needs to clear zero after tax, and how government's share of profit moves with price &mdash; for three illustrative fields.</p></div>
   <div class="frame-wrap"><iframe src="/page/index.html#breakeven" title="Break-even and sensitivity" loading="lazy"></iframe></div>
 </section>
 

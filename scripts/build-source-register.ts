@@ -25,6 +25,23 @@ const CONFIDENCE: Record<Status, RegisterRow["confidence"]> = {
   assumption: "Low",
 };
 
+// Canonical copy of each Act, applied to every row citing it. Not government
+// download pages (none were found for the Nigeria Tax Act) — Charles's own
+// working copy takes precedence if it differs; swap these if so.
+const ACT_URLS: Record<string, string> = {
+  "Petroleum Industry Act 2021": "https://databank.energy.gov.ng/energy_laws/Petroleum_Industry_Act_2021.pdf",
+  "Nigeria Tax Act 2025": "https://assets.kpmg.com/content/dam/kpmg/ng/pdf/2025/06/The%20Nigeria%20Tax%20Act%20(NTA),%202025.pdf",
+  "NDDC Act": "https://placng.org/lawsofnigeria/print.php?sn=346",
+};
+
+// Only set for a row Charles has personally reread against the primary text
+// above (not just cited correctly from memory or a secondary source).
+const DATE_CHECKED: Record<string, string> = {
+  "hct.appliesTo.frontier": "2026-12-16",
+  "nddc.deductibleCit": "2026-12-16",
+  "nddc.rate": "2026-12-16",
+};
+
 function inferAct(source: string): string {
   // Whichever Act is named first in the source string is the primary citation;
   // later mentions (e.g. "also NTA s.72(a)") are cross-references, not the basis.
@@ -75,8 +92,8 @@ function walk(obj: Record<string, unknown>, prefix: string[], rows: RegisterRow[
         act: inferAct(source),
         section: inferSection(source),
         source,
-        url: null,
-        dateChecked: null,
+        url: ACT_URLS[inferAct(source)] ?? null,
+        dateChecked: DATE_CHECKED[keyPath.join(".")] ?? null,
       });
     } else if (val && typeof val === "object") {
       walk(val as Record<string, unknown>, keyPath, rows);
@@ -115,16 +132,21 @@ md.push(
 );
 md.push("");
 md.push(
-  "**URL and date-checked are intentionally blank.** Claude has not read the gazetted Acts directly and will not " +
-    "fabricate citation links to legislation — Charles fills these in against the primary text he has access to."
+  "**URL links to a canonical copy of the Act, not a per-section anchor** — gazette PDFs aren't deep-linkable. " +
+    "**Date checked is set only where Charles has personally reread that row's section against the linked text**; " +
+    "a blank date checked means the citation hasn't been reread this way yet, even if its status is verified " +
+    "from an earlier reading or a secondary source. Claude chose the three links used below (no government download " +
+    "page exists for the Nigeria Tax Act 2025) and has not read the Acts directly itself."
 );
 md.push("");
 md.push("| Parameter | Value | Act | Section | Status | Confidence | Source note | URL | Date checked |");
 md.push("|---|---|---|---|---|---|---|---|---|");
 for (const r of rows) {
   const value = typeof r.value === "boolean" ? (r.value ? "true" : "false") : String(r.value);
+  const url = r.url ? `[link](${r.url})` : "_not yet linked_";
+  const dateChecked = r.dateChecked ?? "_not yet checked_";
   md.push(
-    `| ${r.key} | ${value} | ${r.act} | ${r.section} | ${r.status} | ${r.confidence} | ${r.source.replace(/\|/g, "\\|")} | _not yet linked_ | _not yet checked_ |`
+    `| ${r.key} | ${value} | ${r.act} | ${r.section} | ${r.status} | ${r.confidence} | ${r.source.replace(/\|/g, "\\|")} | ${url} | ${dateChecked} |`
   );
 }
 fs.writeFileSync(path.join(outDir, "source-register.md"), md.join("\n") + "\n");

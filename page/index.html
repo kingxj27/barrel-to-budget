@@ -144,7 +144,7 @@ a:hover,a:focus-visible{text-decoration:underline}
   </ul>
   <details style="margin-top:16px">
     <summary>Statutory source register &mdash; every parameter, one row each</summary>
-    <p class="sub" style="margin-top:10px">Generated from <code>src/params.ts</code> by <code>scripts/build-source-register.ts</code>, so it can't drift out of sync with the engine. <span id="registerCounts"></span> URL and date-checked are intentionally blank: Claude has not read the gazetted Acts directly and will not fabricate citation links &mdash; filling those in against the primary text is Charles's job.</p>
+    <p class="sub" style="margin-top:10px">Generated from <code>src/params.ts</code> by <code>scripts/build-source-register.ts</code>, so it can't drift out of sync with the engine. <span id="registerCounts"></span> URL links to a canonical copy of the Act (not a per-section anchor). Date checked is set only where Charles has personally reread that row against the linked text &mdash; a blank date means the citation hasn't been reread this way yet, even if verified from an earlier reading.</p>
     <div class="scroll"><table class="tbl" id="register"></table></div>
   </details>
   <span class="infowrap" style="margin-top:16px">
@@ -329,11 +329,14 @@ function lineChart(host, o){
   SOURCE_REGISTER.forEach(function(r){ counts[r.status]++; });
   document.getElementById("registerCounts").textContent =
     counts.verified+" verified, "+counts.unverified+" unverified, "+counts.assumption+" assumption, of "+SOURCE_REGISTER.length+" parameters.";
-  var h = "<thead><tr><th>Parameter</th><th>Value</th><th>Act</th><th>Section</th><th>Status</th><th>Source note</th></tr></thead><tbody>";
+  var h = "<thead><tr><th>Parameter</th><th>Value</th><th>Act</th><th>Section</th><th>Status</th><th>Source note</th><th>URL</th><th>Date checked</th></tr></thead><tbody>";
   SOURCE_REGISTER.forEach(function(r){
+    var url = r.url ? "<a href=\""+r.url+"\" target=\"_blank\" rel=\"noopener\">link</a>" : "not yet linked";
+    var dateChecked = r.dateChecked || "not yet checked";
     h += "<tr><td>"+r.key+"</td><td>"+r.value+"</td><td>"+r.act+"</td><td>"+r.section+"</td>"+
       "<td><span class=\"dot\" style=\"background:"+DOT[r.status]+"\"></span>"+r.status+"</td>"+
-      "<td style=\"max-width:40ch\">"+r.source+"</td></tr>";
+      "<td style=\"max-width:40ch\">"+r.source+"</td>"+
+      "<td>"+url+"</td><td>"+dateChecked+"</td></tr>";
   });
   document.getElementById("register").innerHTML = h + "</tbody>";
 })();

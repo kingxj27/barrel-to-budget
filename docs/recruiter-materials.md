@@ -11,7 +11,7 @@ Pick the one that fits the role you're applying to; both describe the same proje
 > Built and deployed a TypeScript fiscal-modelling engine for Nigeria's Petroleum Industry Act 2021 and
 > Nigeria Tax Act 2025, computing royalty, hydrocarbon tax, company income tax and NDDC levy from 40
 > parameters individually cited to statute; validated against four real field-years including a genuine
-> NEITI field-level payment receipt. [Live demo] · [barrel-to-budget.vercel.app, or similar]
+> NEITI field-level payment receipt. [Live demo](https://pia-fiscal-calculator.vercel.app) · [Code](https://github.com/kingxj27/barrel-to-budget)
 
 **For MBB / strategy roles (leads with the analytical finding):**
 > Modelled how Nigeria's 2021–2025 oil fiscal reforms redistribute field-level economics across onshore,
@@ -41,8 +41,8 @@ Pick the one that fits the role you're applying to; both describe the same proje
 > from, and anywhere I couldn't verify something against the primary text, the tool says so rather than
 > quietly assuming.
 >
-> Live calculator + full write-up: [link]
-> Code: [github link]
+> Live calculator + full write-up: https://pia-fiscal-calculator.vercel.app
+> Code: https://github.com/kingxj27/barrel-to-budget
 >
 > #OilAndGas #Nigeria #FiscalPolicy #TypeScript
 

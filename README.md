@@ -1,5 +1,7 @@
 # Barrel to Budget
 
+**[Live demo](https://pia-fiscal-calculator.vercel.app)** · **[Executive summary](https://pia-fiscal-calculator.vercel.app/page/summary.html)**
+
 Who wins from a Nigerian oil field: the government or the company? This tool models one field-year under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025 (effective 1 January 2026) and reports government take, company return and which inputs are still unverified.
 
 **Status: engine, multi-year lifecycle and three archetypes, checked against the PIA 2021 and NTA 2025 text — plus a working front end.** Every figure is labelled verified, unverified or assumed.

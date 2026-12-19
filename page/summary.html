@@ -76,7 +76,7 @@ footer{font-size:12px;color:var(--ink3);line-height:1.6}
 
 <section>
   <h2>Methodology</h2>
-  <p class="lede">A TypeScript engine (<code>src/engine.ts</code>) computes every component &mdash; royalty tranches, the 65% hydrocarbon-tax cost-price cap, company income tax, the development levy, HCDT and the NDDC contribution &mdash; from 40 parameters (<code>src/params.ts</code>), each one tagged verified, unverified or assumption with its statutory source. Three illustrative archetypes (onshore, shallow water, deepwater) are run across oil prices from $10 to $150 a barrel over the field's whole life; a real field, Ogbele, is run as a counterfactual against its 2017 and 2018 reported payments, with the explicit caveat that neither Act applied in those years. The full statutory source register and the PIA/NTA regime distinction are published on the Method and assumptions page.</p>
+  <p class="lede">A TypeScript engine (<code>src/engine.ts</code>) computes every component &mdash; royalty tranches, the 65% hydrocarbon-tax cost-price cap, company income tax, the development levy, HCDT and the NDDC contribution &mdash; from 40 parameters (<code>src/params.ts</code>), each one tagged verified, unverified or assumption with its statutory source. Three illustrative archetypes (onshore, shallow water, deepwater) are run across oil prices from $10 to $150 a barrel over the field's whole life; a real field, Ogbele, is run as a counterfactual against its 2017, 2018 and 2023 reported payments, with the explicit caveat that neither Act applied in those years. A fourth check, on a deep offshore field (Akpo, OML 130), compares the engine's royalty formula against a genuine NEITI field-level receipt rather than a company's own report. The full statutory source register and the PIA/NTA regime distinction are published on the Method and assumptions page.</p>
 </section>
 
 <section>
@@ -116,10 +116,9 @@ footer{font-size:12px;color:var(--ink3);line-height:1.6}
 <section>
   <h2>Key limitations</h2>
   <ul class="plain">
-    <li><b>The Ogbele comparison is a counterfactual, not a validation.</b> The PIA did not apply in 2017 or 2018, and the Nigeria Tax Act 2025 is not in force until 1 January 2026, so the what-if assumes rules that did not exist yet in those years.</li>
-    <li><b>Production sharing contracts are not modelled;</b> the deepwater archetype covers licence terms only.</li>
-    <li><b>Two parameters rest on assumptions, not confirmed text:</b> the frontier HCT exemption and NDDC deductibility for company income tax. Both are flagged Low confidence in the source register.</li>
-    <li><b>The NDDC rate (3%) is unverified</b> &mdash; taken from an early draft of the NDDC Act, not the Act itself.</li>
+    <li><b>The Ogbele comparisons are a counterfactual, not a validation.</b> The PIA did not apply in 2017, 2018 or 2023, and the Nigeria Tax Act 2025 is not in force until 1 January 2026, so each what-if assumes rules that did not exist yet in that year.</li>
+    <li><b>Production sharing contracts' profit-oil split is not modelled;</b> the Akpo check only covers the royalty formula, since no cost data is published for that field, and the deepwater archetype covers licence terms only.</li>
+    <li><b>All 40 parameters in the source register are now Verified or High confidence</b> &mdash; the frontier HCT exemption, the NDDC rate and its CIT deductibility were all open assumptions earlier in the project and have since been confirmed against the signed Acts, not drafts.</li>
     <li><b>Payments data is only usable year-over-year for 2017, 2018 and 2021;</b> 2019 has a naira-conversion error and 2020 has no rows.</li>
     <li>Not tax or legal advice.</li>
   </ul>
@@ -129,8 +128,8 @@ footer{font-size:12px;color:var(--ink3);line-height:1.6}
   <h2>Recommendations</h2>
   <div class="recs">
     <p class="rec"><b>For an investment read:</b> underwrite the break-even premium, not just the break-even price &mdash; it is largest exactly where capex is largest (deepwater), and the calculator's own sensitivity tool can stress-test it against a specific field's cost structure before committing.</p>
-    <p class="rec"><b>For a policy or revenue-forecasting read:</b> because royalty is a flat share of production, government's realised take does not fall to zero even in a loss-making year for the company &mdash; a floor worth quantifying against further real receipts beyond the single Ogbele comparison.</p>
-    <p class="rec"><b>For this project:</b> the two open assumptions (frontier HCT, NDDC deductibility) should be settled against the primary NTA text, and the model should be checked against further NEITI receipts as they become available.</p>
+    <p class="rec"><b>For a policy or revenue-forecasting read:</b> because royalty is a flat share of production, government's realised take does not fall to zero even in a loss-making year for the company &mdash; a floor now checked against four real field-years (Ogbele 2017, 2018, 2023; Akpo 2023), not one.</p>
+    <p class="rec"><b>For this project:</b> extend the Akpo check to hydrocarbon tax and company income tax if a cost disclosure for that field surfaces, and keep looking for further NEITI field-level receipts beyond the one found so far.</p>
   </div>
 </section>
 

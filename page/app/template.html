@@ -126,7 +126,7 @@ a:hover,a:focus-visible{text-decoration:underline}
 </header>
 <div class="grid">
 <main class="card" id="out" aria-live="polite">
- <div class="presets"><button class="primary" id="p18" aria-pressed="true">Load Ogbele 2018</button><button id="p17" aria-pressed="false">Load Ogbele 2017</button></div>
+ <div class="presets"><button class="primary" id="p18" aria-pressed="true">Load Ogbele 2018</button><button id="p17" aria-pressed="false">Load Ogbele 2017</button><button id="p23" aria-pressed="false">Load Ogbele 2023</button></div>
  <h2 class="headline" id="hl"></h2>
  <p class="sub" id="sub"></p>
  <div class="bar" id="bar" role="img" aria-label="Split of revenue"></div>
@@ -184,9 +184,12 @@ a:hover,a:focus-visible{text-decoration:underline}
 <script>
 (function(){
 var E=globalThis.Engine, $=function(i){return document.getElementById(i)};
+// p23's price/bpd are adjusted from docs/ogbele-2023-comparison.md's $75.85 and 9,700/day: the price
+// slider below only moves in whole dollars, so bpd is nudged to keep the same revenue at a round price.
 var PRE={
- p18:{label:"Ogbele 2018",price:74,bpd:3572.05,opex:13.976,area:"onshore",lic:"PML",allow:13.162,capex:34.58,nddc:16.639,yr:2018,cum:0,conv:true,paid:15.31,paidNote:"royalty $11.64m and cash tax $3.67m"},
- p17:{label:"Ogbele 2017",price:56,bpd:3955.26,opex:9.7447,area:"onshore",lic:"PML",allow:9.298,capex:"",nddc:0,yr:2017,cum:0,conv:true,paid:10.63,paidNote:"royalty $9.89m and cash tax $0.75m"}};
+ p18:{label:"Ogbele 2018",price:74,bpd:3572.05,opex:13.976,area:"onshore",lic:"PML",allow:13.162,capex:34.58,nddc:16.639,yr:2018,cum:0,conv:true,paid:15.31,paidNote:"royalty $11.64m and cash tax $3.67m",capexNote:" Capex is an estimate (midpoint of a $25.9m to $43.3m range), so this figure and the share of pre-fiscal profit are indicative. It does not change the government take."},
+ p17:{label:"Ogbele 2017",price:56,bpd:3955.26,opex:9.7447,area:"onshore",lic:"PML",allow:9.298,capex:"",nddc:0,yr:2017,cum:0,conv:true,paid:10.63,paidNote:"royalty $9.89m and cash tax $0.75m",capexNote:""},
+ p23:{label:"Ogbele 2023",price:76,bpd:9680.6418,opex:33.479,area:"onshore",lic:"PML",allow:18.6005,capex:51.501,nddc:0,yr:2023,cum:0,conv:true,paid:34.536,paidNote:"royalty+NDDC+other statutory $24.48m (group) and cash tax paid $10.05m (group)",capexNote:" Capex is the company's own disclosed capital spending for 2023, but at group level, not specific to this field, so this figure and the share of pre-fiscal profit are indicative. It does not change the government take."}};
 var cur=null, edited=false, res=null, snapA=null, lastF=null, lastRev=0, lastTake=0, lastShare=0;
 var AREA_NAMES={onshore:"Onshore",shallow:"Shallow water",deep:"Deep offshore",frontier:"Frontier"};
 function caseLabel(fl){return (AREA_NAMES[fl.area]||fl.area)+", $"+fl.fiscalPriceUsd+"/bbl"}
@@ -274,7 +277,7 @@ function render(){
  var f=read(), r=E.computeYear(f); res=r;
  var rev=r.revenue, take=r.governmentTake, share=rev>0?take/rev:0;
  $("hl").textContent="At $"+f.fiscalPriceUsd+" a barrel, this field's government take is "+pct(share)+" of revenue";
- $("sub").textContent=m(take)+" of "+m(rev)+" revenue goes to government through royalty, tax and levies. After operating costs, capex and the HCDT contribution, the company keeps "+m(r.companyNetCash)+"."+(cur&&!edited?(cur.capex===""?" Capex is not stated for this field, so the capital allowance stands in for it.":" Capex is an estimate (midpoint of a $25.9m to $43.3m range), so this figure and the share of pre-fiscal profit are indicative. It does not change the government take."):"");
+ $("sub").textContent=m(take)+" of "+m(rev)+" revenue goes to government through royalty, tax and levies. After operating costs, capex and the HCDT contribution, the company keeps "+m(r.companyNetCash)+"."+(cur&&!edited?(cur.capex===""?" Capex is not stated for this field, so the capital allowance stands in for it.":cur.capexNote||""):"");
  var vals=[r.royaltyTotal,r.hct,r.cit+r.developmentLevy,r.nddc];
  var rest=Math.max(0,rev-take); vals.push(rest);
  var tot=vals.reduce(function(a,b){return a+b},0)||1;
@@ -350,8 +353,8 @@ function buildSummary(){
  lines.push("Not tax or legal advice. Model: Petroleum Industry Act 2021 and the Nigeria Tax Act 2025.");
  return lines.join("\n");
 }
-function load(k){cur=PRE[k];edited=false;fill(cur);$("p18").setAttribute("aria-pressed",k==="p18");$("p17").setAttribute("aria-pressed",k==="p17");$("p18").className=k==="p18"?"primary":"";$("p17").className=k==="p17"?"primary":"";render()}
-$("p18").onclick=function(){load("p18")};$("p17").onclick=function(){load("p17")};
+function load(k){cur=PRE[k];edited=false;fill(cur);["p18","p17","p23"].forEach(function(id){$(id).setAttribute("aria-pressed",k===id);$(id).className=k===id?"primary":""});render()}
+$("p18").onclick=function(){load("p18")};$("p17").onclick=function(){load("p17")};$("p23").onclick=function(){load("p23")};
 ["price","bpd","opex","area","lic","allow","capex","nddc","yr","cum","conv"].forEach(function(id){$(id).addEventListener("input",function(){edited=true;render()});$(id).addEventListener("change",function(){edited=true;render()})});
 $("sensVar").addEventListener("change",renderSensitivity);
 $("tv").onclick=function(){var on=$("tbl").hidden;$("tbl").hidden=!on;$("tv").setAttribute("aria-pressed",on);$("tv").textContent=on?"Hide table":"View as table"};

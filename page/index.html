@@ -47,7 +47,8 @@ p{margin:0}.lede{color:var(--ink2);max-width:62ch;font-size:1.08rem}
 .ptitle{font-weight:600;font-size:.95rem;padding:0 8px 2px}
 .tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font:.8rem/1.45 var(--f-data);box-shadow:0 4px 16px rgba(0,0,0,.14);z-index:5;white-space:nowrap}
 .tip b{font-family:var(--f-display);font-weight:600}
-.note{background:var(--warnbg);border-left:3px solid var(--warn);padding:12px 14px;border-radius:4px;color:var(--ink);font-size:.95rem;max-width:72ch}
+.note{background:var(--warnbg);border-left:3px solid var(--warn);padding:14px 18px;border-radius:8px;color:var(--ink);font-size:.95rem;line-height:1.55;max-width:72ch}
+.note b{color:var(--warn)}
 .infowrap{position:relative;display:inline-flex}
 .infobtn{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;
   border:2px solid var(--rule);color:var(--ink2);
@@ -134,17 +135,17 @@ a:hover,a:focus-visible{text-decoration:underline}
 
 <section id="method">
   <h2>What these numbers rest on</h2>
-  <p class="note">Two Acts, two effective dates. The Petroleum Industry Act 2021 (Act No. 6) has applied since 2021. The Nigeria Tax Act 2025 is signed but not yet in force &mdash; it takes effect 1 January 2026. This calculator applies both uniformly, whatever year you set: running a pre-2026 year, like the Ogbele 2017 and 2018 what-ifs above, is explicitly a <b>counterfactual</b> that assumes the NTA's provisions &mdash; the deep-offshore hydrocarbon tax (s.65), the 30% company income tax rate (s.56), the 4% development levy (s.59) &mdash; already applied. They did not. Every historical comparison on this page is a counterfactual, not a reconstruction of what was actually owed.</p>
+  <p class="note"><b>Two Acts, two start dates.</b> The Petroleum Industry Act 2021 has applied since 2021. The Nigeria Tax Act 2025 is signed into law but doesn't take effect until 1 January 2026. This calculator applies both laws together no matter what year you choose. So running an earlier year, like the Ogbele 2017 and 2018 what-ifs above, is a counterfactual: it assumes rules that didn't exist yet, including the deep-offshore hydrocarbon tax (s.65), the 30% company income tax rate (s.56), and the 4% development levy (s.59). None of those applied at the time. Every historical comparison on this page shows what the rules would produce today, not what was actually owed back then.</p>
   <div class="scroll"><table class="tbl" id="arch"></table></div>
   <p class="sub" style="margin-top:14px">The three fields are round numbers chosen to span the regime. They are not real projects. Every rate in the engine is checked against the Act, except the items below.</p>
   <ul class="plain">
-    <li><b>Deepwater pays hydrocarbon tax.</b> The PIA (s.260(3)) excluded deep offshore. The Nigeria Tax Act, s.65(1), names deep offshore, and s.65(4) keeps only the frontier exemption. This applies from 2026. Production sharing contracts are a separate regime and are not modelled.</li>
-    <li><b>NDDC levy.</b> The 3% rate (NDDC Act s.14(2)(b)) is confirmed against the signed Act, not a draft. The model deducts it for both hydrocarbon tax and company income tax; for CIT, NTA s.68(1)(h) expressly names Niger Delta Development Commission contributions as deductible, and s.21's disallowed-expenses list does not include it.</li>
-    <li><b>Simplifications.</b> Yearly average production stands in for the monthly royalty test. Capital allowances follow the Fifth Schedule (20% a year for four years, 19% in the fifth, 1% retained). Prices are held flat for the whole life. No production sharing contracts and no minimum tax.</li>
+    <li><b>Deepwater pays hydrocarbon tax.</b> The old law (PIA s.260(3)) left deep offshore out of hydrocarbon tax. The new one (Nigeria Tax Act s.65(1)) brings it in, keeping only frontier acreage exempt (s.65(4)). This takes effect in 2026. Production sharing contracts are a separate regime and aren't modelled here.</li>
+    <li><b>NDDC levy.</b> The 3% rate (NDDC Act s.14(2)(b)) is confirmed from the signed Act itself, not a draft. The model treats it as deductible for both hydrocarbon tax and company income tax. For income tax, NTA s.68(1)(h) specifically allows NDDC contributions as a deduction, and s.21's list of disallowed expenses doesn't rule it out.</li>
+    <li><b>Simplifications.</b> The model uses yearly average production instead of the law's monthly royalty test. Capital allowances follow the Fifth Schedule: 20% a year for four years, 19% in the fifth year, with 1% always kept on the books. Oil prices are assumed flat for the field's whole life. Production sharing contracts and minimum tax aren't modelled.</li>
   </ul>
   <details style="margin-top:16px">
     <summary>Statutory source register &mdash; every parameter, one row each</summary>
-    <p class="sub" style="margin-top:10px">Generated from <code>src/params.ts</code> by <code>scripts/build-source-register.ts</code>, so it can't drift out of sync with the engine. <span id="registerCounts"></span> URL links to a canonical copy of the Act (not a per-section anchor). Date checked is set only where Charles has personally reread that row against the linked text &mdash; a blank date means the citation hasn't been reread this way yet, even if verified from an earlier reading.</p>
+    <p class="sub" style="margin-top:10px">This table is built automatically from the calculator's own parameter list, so it can't go out of sync with the engine. <span id="registerCounts"></span> Each link points to a canonical copy of the Act, not a specific section anchor. A date only appears where Charles has personally reread that row against the linked text; no date means it hasn't been reread this way yet, even if it was verified earlier.</p>
     <div class="scroll"><table class="tbl" id="register"></table></div>
   </details>
   <span class="infowrap" style="margin-top:16px">

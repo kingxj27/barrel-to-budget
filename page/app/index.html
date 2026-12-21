@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Barrel to Budget Calculator</title>
+<script>document.documentElement.setAttribute("data-mode", (location.hash||"").slice(1) === "scenarios" ? "scenarios" : (location.hash||"").slice(1) === "sensitivity" ? "sensitivity" : "calculator")</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#a8b99a;--surface:#f6f1e4;--ink:oklch(23% 0.015 255);--ink2:oklch(42% 0.012 255);--ink3:oklch(54% 0.01 255);
@@ -52,7 +53,7 @@ h2.headline{font-size:clamp(24px,4.2vw,34px);line-height:1.15;font-weight:600;te
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat{display:flex;flex-direction:column;gap:2px}
 .stat b{font:500 22px var(--mono);font-variant-numeric:tabular-nums}
-.stat small{color:var(--ink3);font-size:13px}
+.stat small{color:var(--ink3);font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 0;border-bottom:1px solid var(--rule)}
 th{font-weight:500;color:var(--ink3);font-size:13px}
@@ -61,7 +62,12 @@ tr.tot td{font-weight:600;border-bottom:0}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label,.lab{font-size:14px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
 .field label output{font-family:var(--mono);color:var(--ink)}
-input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+input[type=range]{width:100%;min-height:32px;-webkit-appearance:none;appearance:none;background:var(--rule);cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:inherit}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-5px;border-radius:50%;background:var(--acc);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--rule);cursor:pointer}
+input[type=range]::-moz-range-track{height:10px;border-radius:999px;background:var(--rule)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:999px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--rule);cursor:pointer}
 input[type=number],select{font:400 16px var(--mono);min-height:44px;padding:0 10px;border:2px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 select{font-family:var(--sans)}
 details{border-top:1px solid var(--rule);padding-top:12px}
@@ -88,6 +94,10 @@ details.sens .scroll{overflow-x:auto}
 .sensTable .now td{font-weight:600;background:var(--accsoft)}
 .sensbar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
 .sharerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+:root[data-mode="calculator"] #scenarios-section,:root[data-mode="calculator"] #sensitivity-section,
+:root[data-mode="scenarios"] #sensitivity-section,:root[data-mode="scenarios"] .bar,:root[data-mode="scenarios"] .legend,:root[data-mode="scenarios"] .tip,
+:root[data-mode="sensitivity"] #scenarios-section,:root[data-mode="sensitivity"] .bar,:root[data-mode="sensitivity"] .legend,:root[data-mode="sensitivity"] .tip{
+  display:none}
 @media print{
   body{background:#fff;color:#000;padding:0}
   .wrap{max-width:none}
@@ -114,6 +124,7 @@ footer{margin-top:20px;font-size:13px;color:var(--ink3);max-width:80ch}
   background:var(--surface);color:var(--ink2);font-size:13px;line-height:1.5;
   border:2px solid var(--rule);border-radius:8px;padding:10px 12px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
 .infopop[hidden]{display:none}
+.infopop.inflow{position:static;width:auto;max-width:none;box-shadow:none;border:0;background:transparent;padding:0;margin-top:8px}
 .tbl[hidden]{display:none}
 a{color:var(--acc);text-decoration:none}
 a:hover,a:focus-visible{text-decoration:underline}
@@ -127,19 +138,25 @@ a:hover,a:focus-visible{text-decoration:underline}
 <div class="grid">
 <main class="card" id="out" aria-live="polite">
  <div class="presets"><button class="primary" id="p18" aria-pressed="true">Load Ogbele 2018</button><button id="p17" aria-pressed="false">Load Ogbele 2017</button><button id="p23" aria-pressed="false">Load Ogbele 2023</button></div>
- <h2 class="headline" id="hl"></h2>
- <p class="sub" id="sub"></p>
+ <div style="display:flex;align-items:flex-start;gap:8px">
+  <h2 class="headline" id="hl"></h2>
+  <button class="infobtn" type="button" aria-expanded="false" aria-controls="sub">i</button>
+ </div>
+ <p class="sub infopop inflow" id="sub" role="note" hidden></p>
  <div class="bar" id="bar" role="img" aria-label="Split of revenue"></div>
  <div class="legend" id="legend"></div>
  <p class="tip" id="tip">Hover or tap a segment for its amount.</p>
  <div class="stats" id="stats"></div>
- <p class="gainlose" id="gainlose"></p>
- <div><button id="snap" type="button">Save this as Case A, to compare</button> <button id="tv" aria-pressed="false">View as table</button></div>
- <div class="compare" id="compare" hidden></div>
- <div class="tbl" id="tbl" hidden></div>
- <p class="note" id="cmp" hidden></p>
- <p class="note" id="areanote" hidden></p>
- <details class="sens">
+ <div id="scenarios-section">
+  <p class="gainlose" id="gainlose"></p>
+  <div><button id="snap" type="button">Save this as Case A, to compare</button> <button id="tv" aria-pressed="false">View as table</button></div>
+  <div class="compare" id="compare" hidden></div>
+  <div class="tbl" id="tbl" hidden></div>
+  <button class="infobtn" type="button" id="cmpbtn" aria-expanded="false" aria-controls="cmp" hidden>i</button>
+  <p class="note infopop inflow" id="cmp" role="note" hidden></p>
+  <p class="note" id="areanote" hidden></p>
+ </div>
+ <details class="sens" id="sensitivity-section">
   <summary>Sensitivity analysis</summary>
   <p class="sub" style="margin-top:10px;font-size:13px">Hold every other input at today's settings; vary one at a time (&minus;40% to +40%) and watch government take and company net cash move. Royalty rate scales all tranche and price-royalty rates together; cost-price cap scales the 65% hydrocarbon-tax deduction limit.</p>
   <select id="sensVar" style="max-width:280px;margin:8px 0">
@@ -275,6 +292,8 @@ function fill(p){
 }
 function render(){
  $("priceO").textContent="$"+num("price");
+ var pEl=$("price"),pPct=(num("price")-+pEl.min)/(+pEl.max-+pEl.min)*100;
+ pEl.style.background="linear-gradient(to right, var(--acc) "+pPct+"%, var(--rule) "+pPct+"%)";
  var f=read(), r=E.computeYear(f); res=r;
  var rev=r.revenue, take=r.governmentTake, share=rev>0?take/rev:0;
  $("hl").textContent="At $"+f.fiscalPriceUsd+" a barrel, this field's government take is "+pct(share)+" of revenue";
@@ -319,8 +338,8 @@ function render(){
   '<tr class="tot"><td>Total government take</td><td class="n">'+(take/1e6).toFixed(2)+'</td><td class="n">'+(share*100).toFixed(1)+'%</td></tr>'+
   '<tr><td>HCDT contribution (not in take)</td><td class="n">'+(r.hcdt/1e6).toFixed(2)+'</td><td class="n">'+(rev>0?(r.hcdt/rev*100).toFixed(1):"0.0")+'%</td></tr>'+
   '<tr><td>Company net cash</td><td class="n">'+(r.companyNetCash/1e6).toFixed(2)+'</td><td class="n">'+(rev>0?(r.companyNetCash/rev*100).toFixed(1):"0.0")+'%</td></tr></tbody></table>';
- var c=$("cmp");
- if(cur&&!edited){c.hidden=false;c.textContent="For comparison, the annual report shows "+cur.label.replace("Ogbele ","")+" payments of about $"+cur.paid.toFixed(1)+"m ("+cur.paidNote+"). This is a what-if: the PIA did not apply in that year, so the gap is not evidence that the PIA is heavier. It is the size of what this simplified model cannot explain."}else c.hidden=true;
+ var cb=$("cmpbtn"),c=$("cmp");
+ if(cur&&!edited){cb.hidden=false;c.textContent="For comparison, the annual report shows "+cur.label.replace("Ogbele ","")+" payments of about $"+cur.paid.toFixed(1)+"m ("+cur.paidNote+"). This is a what-if: the PIA did not apply in that year, so the gap is not evidence that the PIA is heavier. It is the size of what this simplified model cannot explain."}else{cb.hidden=true;c.hidden=true;cb.setAttribute("aria-expanded","false")}
  var an=$("areanote");
  if(f.area==="deep"||f.area==="frontier"){an.hidden=false;an.textContent=(f.area==="deep"?"Deep offshore: ":"Frontier: ")+"licence terms only. Production sharing contracts are a separate regime and are not modelled here."}else an.hidden=true;
  $("flags").innerHTML=r.flags.length?r.flags.map(function(g){return '<div class="flag"><span class="chip '+g.status+'">'+g.status+'</span><span class="mono">'+g.key+'</span><br>'+esc(g.source)+'</div>'}).join(""):"All parameters used are verified.";
@@ -386,13 +405,36 @@ load("p18");
   document.addEventListener("click", function(e){
     var b = e.target.closest(".infobtn");
     Array.prototype.forEach.call(document.querySelectorAll('.infobtn[aria-expanded="true"]'), function(open){
-      if (open !== b) { open.setAttribute("aria-expanded","false"); open.nextElementSibling.hidden = true; }
+      if (open !== b) { open.setAttribute("aria-expanded","false"); document.getElementById(open.getAttribute("aria-controls")).hidden = true; }
     });
     if (!b) return;
-    var pop = b.nextElementSibling;
+    var pop = document.getElementById(b.getAttribute("aria-controls"));
     var isOpen = b.getAttribute("aria-expanded") === "true";
     b.setAttribute("aria-expanded", String(!isOpen));
     pop.hidden = isOpen;
   });
+})();
+(function(){
+  var h = (location.hash || "").slice(1);
+  var target = null;
+  if (h === "scenarios") target = document.getElementById("scenarios-section");
+  else if (h === "sensitivity") {
+    target = document.getElementById("sensitivity-section");
+    target.open = true;
+  }
+  if (!target) return;
+  function doScroll(){
+    try {
+      if (window.frameElement && window.parent !== window) {
+        var frameRect = window.frameElement.getBoundingClientRect();
+        var targetRect = target.getBoundingClientRect();
+        var y = window.parent.pageYOffset + frameRect.top + targetRect.top - 16;
+        window.parent.scrollTo({top: y, left: 0});
+      } else {
+        target.scrollIntoView({block:"start"});
+      }
+    } catch(e){}
+  }
+  window.addEventListener("load", function(){ setTimeout(doScroll, 80); });
 })();
 </script></body></html>

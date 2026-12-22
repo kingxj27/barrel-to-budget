@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
 <title>Barrel to Budget</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap">
 <style>
@@ -97,6 +96,8 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
     linear-gradient(108deg,transparent 8%,rgba(247,200,96,.8) 20%,rgba(255,221,150,.35) 27%,transparent 36%),
     linear-gradient(108deg,transparent 42%,rgba(247,200,96,.5) 52%,transparent 62%);
   mix-blend-mode:screen;opacity:1}
+.hero-credit{position:absolute;right:28px;bottom:54px;z-index:2;
+  font:500 10px var(--f-data);letter-spacing:.04em;color:var(--hero-ink2);opacity:.6;pointer-events:none}
 @media (max-width:760px){
   .hero{padding:0;overflow:hidden;display:flex;flex-direction:column}
   .hero-figure{position:relative;inset:auto;right:auto;bottom:auto;z-index:1;height:208px;
@@ -109,6 +110,7 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
   .hero-text .kicker{display:inline-block;background:var(--hero-cream);color:var(--hero-bg);
     padding:4px 9px;border-radius:5px;font-weight:600;width:fit-content}
   .hero-text h1{font-size:22px;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+  .hero-credit{right:10px;bottom:60px}
 }
 
 /* Narrative chapters: plain reading column, OWID/Pudding style */
@@ -235,30 +237,31 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
     </div>
     <div class="hero-figure" aria-hidden="true">
       <div class="hero-figure-photo"><img src="/page/dashboard/assets/hero-worker.webp" alt=""><i class="duotone" aria-hidden="true"></i></div>
+      <span class="hero-credit">Illustration</span>
     </div>
   </div>
 
   <div class="chapter">
     <h2>1. A shrinking share, a still-complicated bill</h2>
-    <p>No matter how small oil's share of the federal budget has become, the rules remain the same for taxing a single barrel and it did not get simpler. The Petroleum Industry Act 2021 and, for deep offshore, the Nigeria Tax Act 2025 layer royalty, a hydrocarbon tax, company income tax and a development levy on top of each other, each with its own base and its own exceptions.</p>
+    <p>Oil's share of federal revenue has shrunk, but the rules that decide how an oil field is taxed are no simpler. The Petroleum Industry Act 2021 and, for deep offshore, the Nigeria Tax Act 2025 layer royalty, a hydrocarbon tax, company income tax and a development levy on top of each other, each with its own base and its own exceptions.</p>
   </div>
 
   <div class="chapter">
     <h2>2. The layers, in order</h2>
-    <p>Royalty comes off the top, whether or not the field is profitable. Hydrocarbon tax follows, capped at 65% of revenue in deductible costs. Company income tax and a 4% development levy apply to what's left, and a separate NDDC levy sits alongside. The calculator breaks a single field year into exactly these pieces.</p>
+    <p>Royalty comes off the top, whether or not the field is profitable. Hydrocarbon tax follows, with deductible costs limited to 65% of revenue. Company income tax and a 4% development levy apply to what's left, and a separate NDDC levy sits alongside. The calculator breaks a single field year into exactly these pieces.</p>
     <button class="cta" data-goto="calculator">Open the calculator &rarr;</button>
   </div>
 
   <div class="chapter">
     <h2>3. One real field: Ogbele</h2>
-    <p class="figure">PIA what-if $40.8m vs. reported paid $15.3m (2018): a what-if, not a validation</p>
+    <p class="figure">PIA what-if $40.8m vs. reported paid $15.3m (2018). This is a what-if, not a validation.</p>
     <p>Ogbele is a marginal Niger Delta field run by Aradel's subsidiary NDPR. The PIA didn't exist in 2017 or 2018, so running those years through it shows what the same year would cost today, not what was actually owed. The gap is the size of what this model doesn't explain, not proof that the new regime is heavier.</p>
     <button class="cta" data-goto="ogbele">See the Ogbele comparison &rarr;</button>
   </div>
 
   <div class="chapter">
     <h2>4. The honest gap</h2>
-    <p>Three things hold to keep the what if from being a clean test: incentives and loss carry forwards the model doesn't apply, a barrels sold figure that doesn't reconcile to the reported revenue, and one payments table line (2018 company income tax) that disagrees with both the annual report and the model, for reasons that are still unexplained. All three are listed here, not hidden.</p>
+    <p>Three things hold to keep the what if from being a clean test: incentives and loss carry forwards the model doesn't apply, the reported barrels-sold figure not reconciling to the reported revenue, and one payments table line (2018 company income tax) that disagrees with both the annual report and the model, for reasons that are still unexplained. All three are listed here, not hidden.</p>
   </div>
 
   <div class="chapter">
@@ -308,7 +311,7 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
   </div>
 
   <div class="stub limits">
-    <p><b>Deeper checks, done on request.</b> Company payments rose 77% from 2017 to 2018, the only pair of years solid enough to compare directly. 2018 to 2021 skips two years with no data, so that jump is a change in level, not a year by year rate. Royalty and profit tax rise and fall together closely, even though the share each takes changes a lot. A standard check for unusual numbers catches 11 small category issues, but misses the two big ones you can already see by eye, in 2014 and 2019; those are too extreme for the check to flag. How much of each category is reported ranges from all of it, for royalty and profit tax, down to less than a quarter for capital gains tax. That is normal, not an error. Full workings in Part 2 of the EDA summary.</p>
+    <p><b>Deeper checks, done on request.</b> Company payments rose 77% from 2017 to 2018, the only pair of years solid enough to compare directly. 2018 to 2021 skips two years with no data, so that jump is a change in level, not a year by year rate. Royalty and profit tax rise and fall together closely, even though the share each takes changes a lot. A standard check for unusual numbers catches 11 small category issues, but misses the two big ones you can already see by eye, in 2014 and 2019; those are too extreme for the check to flag. How much of each category is reported ranges from all of it, for royalty and profit tax, down to less than a quarter for capital gains tax. That is normal, not an error. Full workings in <a href="/docs/eda/EDA_summary.md" target="_blank" rel="noopener">Part 2 of the EDA summary</a>.</p>
   </div>
 
   <div class="ichart">
@@ -351,7 +354,7 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
     <div class="hbarlabel">Modelled, Ogbele 2018 counterfactual under PIA/NTA at $74/bbl</div>
     <div class="hbars" id="chartMixModel" role="img" aria-label="Modelled category mix, Ogbele 2018 under PIA and NTA"></div>
     <button class="infobtn" type="button" aria-expanded="false" aria-controls="noteMix">i</button>
-    <p class="note infopop inflow" id="noteMix" role="note" hidden>Not a validation. It compares one field at one price against a 23 year economy wide total under a different, older regime. It's a structural comparison, not a statistical one. See Part 2 of the EDA summary.</p>
+    <p class="note infopop inflow" id="noteMix" role="note" hidden>Not a validation. It compares one field at one price against a 23 year economy wide total under a different, older regime. It's a structural comparison, not a statistical one. See <a href="/docs/eda/EDA_summary.md" target="_blank" rel="noopener">Part 2 of the EDA summary</a>.</p>
   </div>
 
   <div class="stub">

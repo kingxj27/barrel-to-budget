@@ -64,6 +64,17 @@ export interface Params {
   developmentLevy: {
     rate: Param<number>;
   };
+  /**
+   * Annual rate, in each of 5 years after a capital asset is first used, as a share of its cost.
+   * 1% of cost is never claimed (the rates sum to 99%).
+   */
+  capitalAllowance: {
+    year1: Param<number>;
+    year2: Param<number>;
+    year3: Param<number>;
+    year4: Param<number>;
+    year5: Param<number>;
+  };
 }
 
 const NTA = "Nigeria Tax Act 2025 (Act No. 7 of 2025)";
@@ -132,5 +143,12 @@ export const DEFAULT_PARAMS: Params = {
   },
   developmentLevy: {
     rate: { value: 0.04, status: "verified", source: `${NTA}, s.59(1); not levied on HCT profits, s.59(4)` },
+  },
+  capitalAllowance: {
+    year1: { value: 0.2, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
+    year2: { value: 0.2, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
+    year3: { value: 0.2, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
+    year4: { value: 0.2, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
+    year5: { value: 0.19, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
   },
 };

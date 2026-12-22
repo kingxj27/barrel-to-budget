@@ -37,7 +37,7 @@ Pick the one that fits the role you're applying to; both describe the same proje
 >   payments (Ogbele, three separate years) and, after a fair amount of digging, against a genuine
 >   government payment receipt for a deepwater field, sourced directly from NEITI's own disclosures.
 >
-> Every one of the 40 parameters behind this is individually tagged to the section of the Act it comes
+> Every one of the 45 parameters behind this is individually tagged to the section of the Act it comes
 > from, and anywhere I couldn't verify something against the primary text, the tool says so rather than
 > quietly assuming.
 >
@@ -98,6 +98,6 @@ If time is short, cut beat 4 and compress 2 and 3 into one pass over the Calcula
   against the test suite, an independent recalculation script that doesn't import the engine, and the
   Ogbele/Akpo real-field checks, which are counterfactuals and an external receipt, not validations of
   the engine's arithmetic.
-- *"What would you build next?"* The capital allowance engine (derive allowances from a capex
-  schedule instead of taking them as an input) and a monthly production profile, both in the README's
-  "What's left."
+- *"What would you build next?"* Wiring the capital allowance engine (it now derives allowances from
+  a capex schedule for the multi-year archetype run) into the standalone calculator's own UI, and a
+  monthly production profile — both in the README's "What's left."

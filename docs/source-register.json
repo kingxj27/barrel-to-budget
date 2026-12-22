@@ -1,5 +1,65 @@
 [
   {
+    "component": "capitalAllowance",
+    "key": "capitalAllowance.year1",
+    "value": 0.2,
+    "status": "unverified",
+    "confidence": "Medium",
+    "act": "Petroleum Industry Act 2021",
+    "section": "para 17(1)",
+    "source": "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text",
+    "url": "https://databank.energy.gov.ng/energy_laws/Petroleum_Industry_Act_2021.pdf",
+    "dateChecked": null
+  },
+  {
+    "component": "capitalAllowance",
+    "key": "capitalAllowance.year2",
+    "value": 0.2,
+    "status": "unverified",
+    "confidence": "Medium",
+    "act": "Petroleum Industry Act 2021",
+    "section": "para 17(1)",
+    "source": "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text",
+    "url": "https://databank.energy.gov.ng/energy_laws/Petroleum_Industry_Act_2021.pdf",
+    "dateChecked": null
+  },
+  {
+    "component": "capitalAllowance",
+    "key": "capitalAllowance.year3",
+    "value": 0.2,
+    "status": "unverified",
+    "confidence": "Medium",
+    "act": "Petroleum Industry Act 2021",
+    "section": "para 17(1)",
+    "source": "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text",
+    "url": "https://databank.energy.gov.ng/energy_laws/Petroleum_Industry_Act_2021.pdf",
+    "dateChecked": null
+  },
+  {
+    "component": "capitalAllowance",
+    "key": "capitalAllowance.year4",
+    "value": 0.2,
+    "status": "unverified",
+    "confidence": "Medium",
+    "act": "Petroleum Industry Act 2021",
+    "section": "para 17(1)",
+    "source": "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text",
+    "url": "https://databank.energy.gov.ng/energy_laws/Petroleum_Industry_Act_2021.pdf",
+    "dateChecked": null
+  },
+  {
+    "component": "capitalAllowance",
+    "key": "capitalAllowance.year5",
+    "value": 0.19,
+    "status": "unverified",
+    "confidence": "Medium",
+    "act": "Petroleum Industry Act 2021",
+    "section": "para 17(1)",
+    "source": "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text",
+    "url": "https://databank.energy.gov.ng/energy_laws/Petroleum_Industry_Act_2021.pdf",
+    "dateChecked": null
+  },
+  {
     "component": "cit",
     "key": "cit.rate",
     "value": 0.3,

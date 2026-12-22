@@ -4,7 +4,7 @@
 
 Who wins from a Nigerian oil field: the government or the company? This tool models one field-year under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025 (effective 1 January 2026) and reports government take, company return and which inputs are still unverified.
 
-**Status: engine, multi-year lifecycle and three archetypes, checked against the PIA 2021 and NTA 2025 text, plus a working front end.** All 40 parameters in the statutory source register are verified against the signed Acts. Every figure is still labelled verified, unverified or assumed, so a reader can tell which is which.
+**Status: engine, multi-year lifecycle and three archetypes, checked against the PIA 2021 and NTA 2025 text, plus a working front end.** 40 of the 45 parameters in the statutory source register are verified against the signed Acts; the 5 Fifth Schedule capital allowance rates are unverified (carried over from the code before the register existed). Every figure is still labelled verified, unverified or assumed, so a reader can tell which is which.
 
 ## What it does
 
@@ -33,7 +33,7 @@ Don't just open the HTML files directly. The dashboard embeds the other pages as
 ```bash
 npm install
 npm run dev        # serves the site at http://localhost:4199
-npm test           # 60 tests
+npm test           # 67 tests
 npm run typecheck
 npm run build-register   # regenerate the source register after editing src/params.ts
 
@@ -47,6 +47,7 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 |---|---|
 | `src/params.ts` | Every rate and rule, each with a status and a source |
 | `src/engine.ts` | The calculation |
+| `src/capitalAllowance.ts` | Derives a year's capital allowance from a capex schedule (Fifth Schedule para 17(1), 20/20/20/20/19% over 5 years per tranche) |
 | `src/lifecycle.ts`, `src/archetypes.ts` | Multi-year run: production profile, capex, Fifth Schedule allowances, loss and cap carry-forward |
 | `tests/` | Tests against hand-calculated and independently scripted numbers |
 | `scripts/sweep.ts` | Runs each archetype across oil prices |
@@ -70,7 +71,7 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 
 - Yearly average production stands in for the PIA's monthly royalty test
 - No PSC cost-oil mechanics, gas fields or minimum effective tax rate
-- Capital allowances are an input, not computed from a capex schedule
+- Capital allowances can be derived from a capex schedule (`src/capitalAllowance.ts`) in the multi-year archetype run; the standalone calculator still takes a single typed-in figure, and the Fifth Schedule rates themselves are unverified
 - Deep offshore pays hydrocarbon tax (NTA s.65(1)); the frontier exemption (NTA s.65(4), Act No. 7 of 2025) is confirmed against the signed text
 - NDDC deductibility for CIT is confirmed (NTA s.68(1)(h) expressly names NDDC contributions as deductible; s.21 does not disallow it); the NDDC 3% rate (NDDC Act s.14(2)(b)) is confirmed against the signed Act, not a draft
 - Production sharing contracts are not modelled; the deepwater archetype covers licence terms only
@@ -82,7 +83,7 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 
 The core engine, front end, source register and independent checks are done; see `docs/akpo-2023-royalty-check.md`, `docs/ogbele-2023-comparison.md` and `docs/eda/EDA_summary.md` for the most recent additions. Genuinely open items, roughly in order of impact:
 
-1. A real capital allowance engine. Capital allowances are currently a direct input; deriving them from a capex schedule under the Fifth Schedule (with carry-forward of unutilised amounts) is the single biggest completeness gap.
+1. ~~A real capital allowance engine.~~ Done for the multi-year archetype run (`src/capitalAllowance.ts`): a capex schedule, with each tranche written off over its own 5-year Fifth Schedule window. Still open: wire a capex-schedule input into the standalone calculator's own UI, in place of its single typed-in figure, and have Charles reread the Fifth Schedule rates against the signed Act (currently unverified).
 2. A monthly production profile option, so the royalty test can run month by month as the PIA requires, instead of the yearly average this model uses today.
 3. A decision, and a clearly labelled banner either way, on gas fields and PSC cost-oil mechanics: both are out of scope for now rather than half-modelled.
 4. Charles to keep rereading the statutory source register's date-checked column against the primary legal text as any parameter changes; `scripts/build-source-register.ts` regenerates it from `src/params.ts`.

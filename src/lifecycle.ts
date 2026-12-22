@@ -1,3 +1,4 @@
+import { annualCapitalAllowance } from "./capitalAllowance";
 import { computeYear } from "./engine";
 import { DEFAULT_PARAMS, type Params } from "./params";
 import type { Area, Licence, Result } from "./types";
@@ -25,9 +26,6 @@ export interface Archetype {
   /** NDDC budget base as a multiple of the year's opex (illustrative). */
   nddcBudgetMultipleOfOpex: number;
 }
-
-/** Capital allowance schedule: PIA Fifth Schedule para 17(1). 1% of cost is retained and never claimed here. */
-export const CAPITAL_ALLOWANCE_RATES = [0.2, 0.2, 0.2, 0.2, 0.19];
 
 export interface LifecycleOptions {
   firstYear?: number;
@@ -89,11 +87,12 @@ export function runLifecycle(a: Archetype, priceUsd: number, opts: LifecycleOpti
   const rows: YearRow[] = [];
   const flagKeys = new Set<string>();
 
-  // Capital allowances start in the first production year and run on the whole capex pool.
-  const allowanceFor = (productionYear: number) => {
-    const rate = CAPITAL_ALLOWANCE_RATES[productionYear - 1] ?? 0;
-    return a.capexUsd * rate;
-  };
+  // Capital allowances start in the first production year and run on the whole capex pool, as a
+  // single tranche (src/capitalAllowance.ts), dated to when the asset is first used, not when each
+  // pre-production year's cash was spent.
+  const firstProductionYear = firstYear + a.preProductionYears;
+  const capexTranches = [{ year: firstProductionYear, amountUsd: a.capexUsd }];
+  const allowanceFor = (year: number) => annualCapitalAllowance(capexTranches, year, params.capitalAllowance);
 
   for (let i = 0; i < a.preProductionYears; i++) {
     rows.push({
@@ -115,10 +114,9 @@ export function runLifecycle(a: Archetype, priceUsd: number, opts: LifecycleOpti
   let hctLoss = 0;
   let citLoss = 0;
   profile.forEach((bpd, idx) => {
-    const n = idx + 1;
     const year = firstYear + a.preProductionYears + idx;
     const opex = bpd * days * a.opexPerBbl;
-    const allowance = allowanceFor(n);
+    const allowance = allowanceFor(year);
     const res = computeYear(
       {
         area: a.area,

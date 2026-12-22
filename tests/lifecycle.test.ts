@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARCHETYPES } from "../src/archetypes";
-import { CAPITAL_ALLOWANCE_RATES, productionProfile, runLifecycle } from "../src/lifecycle";
+import { productionProfile, runLifecycle } from "../src/lifecycle";
 import { DEFAULT_PARAMS } from "../src/params";
 
 // The independent check pins the basis where NDDC is not deductible for company income tax.
@@ -28,7 +28,9 @@ describe("production profile", () => {
 
 describe("capital allowances (Fifth Schedule para 17)", () => {
   it("claim 99% of capex over five years, 1% retained", () => {
-    expect(CAPITAL_ALLOWANCE_RATES.reduce((s, x) => s + x, 0)).toBeCloseTo(0.99, 10);
+    const ca = DEFAULT_PARAMS.capitalAllowance;
+    const rateSum = ca.year1.value + ca.year2.value + ca.year3.value + ca.year4.value + ca.year5.value;
+    expect(rateSum).toBeCloseTo(0.99, 10);
     const l = runLifecycle(onshore, 70);
     const claimed = l.rows.reduce((s, r) => s + r.capitalAllowance, 0);
     expect(claimed).toBeCloseTo(0.99 * 300_000_000, 2);

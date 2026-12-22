@@ -19,7 +19,7 @@ export interface FieldYear {
   daysInYear: number;
   fiscalPriceUsd: number;
   opexUsd: number;
-  /** Capital allowances claimed this year (Fifth Schedule). An input, not computed. */
+  /** Capital allowances claimed this year (Fifth Schedule). An input here; derive it from a capex schedule with src/capitalAllowance.ts. */
   capitalAllowanceUsd: number;
   /** Cash capex this year, for the pre-fiscal cash profit. Defaults to the capital allowance. */
   capexCashUsd?: number;

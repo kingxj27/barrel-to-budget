@@ -22,7 +22,7 @@ model's output against real, named fields' actual reported numbers, with every g
 says" and "what was actually paid" stated out loud rather than hidden.
 
 It was built as a portfolio piece aimed at KPMG-style tax/advisory recruiters and MBB-style strategy
-recruiters, and it's deliberately built to survive someone poking at it: every one of the 40 numbers the
+recruiters, and it's deliberately built to survive someone poking at it: every one of the 45 numbers the
 engine depends on is tagged to its exact statutory source, and every place the model doesn't match reality
 is written down as a limitation, not smoothed over.
 
@@ -121,6 +121,23 @@ rule that every parameter must carry a verified/unverified/assumption tag.
 - Drafted recruiter materials (a resume bullet for two different audiences, and a LinkedIn post).
 - Set up a public GitHub repository (the project had never had one — it existed only as a local repo
   deployed straight to Vercel) and linked it from the dashboard, the executive summary, and the README.
+
+**22 Dec 2026 — a real capital allowance engine, and a false-positive check closed.**
+- Built `src/capitalAllowance.ts`: capital allowance for a year, derived from a capex schedule (any
+  number of tranches, each starting its own 5-year Fifth Schedule para 17(1) clock at 20/20/20/20/19%)
+  instead of a single number typed in. Added the Fifth Schedule rates to `src/params.ts` as proper
+  tracked parameters (status: unverified — carried over from the code before the register existed, not
+  yet personally reread against the signed Act), so they now show up in the statutory source register
+  like everything else.
+- Rewired `src/lifecycle.ts`'s archetype sweep to call the new function instead of its own ad-hoc
+  single-tranche rate array, with identical results for all three archetypes (checked by test).
+- Checked an external roadmap review's claim that "deepwater is licence-terms only" and HCT needed a
+  proper deepwater/frontier path: re-read `src/params.ts`'s `hct.appliesTo` and confirmed this was
+  already correctly implemented and verified (deep offshore pays, frontier is exempt, NTA s.65(1)/(4)).
+  A false positive, not a gap — closed without a code change.
+- Still open on the capital allowance side: the standalone calculator's own UI still takes a single
+  typed-in number rather than a capex schedule, and the new rates need Charles's own reread against the
+  signed Act.
 
 ---
 
@@ -319,9 +336,10 @@ Two technical techniques came out of this that are worth naming on their own:
 
 - **Live**, deployed at https://pia-fiscal-calculator.vercel.app, with a public source repository at
   https://github.com/kingxj27/barrel-to-budget.
-- **48/48 tests passing**, TypeScript compiling clean (`npm run typecheck`).
-- **40/40 source-register parameters** at Verified or High confidence — no open "unverified" or
-  "assumption" parameters remain.
+- **67/67 tests passing**, TypeScript compiling clean (`npm run typecheck`).
+- **40/45 source-register parameters** at Verified or High confidence; the 5 Fifth Schedule capital
+  allowance rates (added 22 Dec 2026, see below) are unverified, carried over from the code before the
+  register existed.
 - **Four real field-year checks** published: Ogbele 2017, 2018, 2023 (full what-if vs. reported), and Akpo
   2023 (royalty-only vs. a genuine NEITI receipt).
 - **Recruiter-facing materials** drafted: a one-page executive summary (printable to PDF from the live

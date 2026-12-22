@@ -3,7 +3,7 @@
 Owner: Charles (Nyong Charles Utobong), final-year Software Engineering student, Abuja. Portfolio project for a KPMG recruiter and MBB applications. Claude writes the code; Charles does the legal reading, the logic and data sorting, and must be able to defend every number. When he is confused, give slow, one-step instructions.
 
 ## What this is
-An oil and gas fiscal regime calculator under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025. TypeScript engine in `src/`, 46 tests in `tests/`, payments EDA in `scripts/eda_payments.py` and `docs/eda/`, published pages in `page/`.
+An oil and gas fiscal regime calculator under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025. TypeScript engine in `src/`, 60 tests in `tests/`, payments EDA in `scripts/eda_payments.py` and `docs/eda/`, published pages in `page/`.
 
 Run: `npm install`, `npx vitest run`, `npx tsx scripts/sweep.ts`.
 
@@ -18,7 +18,7 @@ Run: `npm install`, `npx vitest run`, `npx tsx scripts/sweep.ts`.
 ## Key results (must still reproduce)
 - Ogbele 2018 what-if: revenue $96.48m, take $40.81m (42.3%). Reported paid about $15.3m.
 - Ogbele 2017 what-if: revenue $80.85m, take $34.96m (43.2%). Reported paid about $10.6m.
-- Break-even (field / company / premium): onshore $23 / $28 / +$5; shallow $37 / $47 / +$10; deepwater $40 / $50 / +$11.
+- Break-even (field / company / premium): onshore $23 / $28 / +$5; shallow $37 / $47 / +$10; deepwater $40 / $50 / +$10 (the premium is now derived from the rounded field/company figures shown, so it always reconciles with them).
 - These are a COMPARISON, not a validation: the PIA did not apply in 2017 or 2018.
 
 ## Open items (list them, do not hide them)
@@ -33,7 +33,7 @@ Run: `npm install`, `npx vitest run`, `npx tsx scripts/sweep.ts`.
 `page/app/template.html` + `page/app/engine.js` build `page/app/index.html` (single self-contained page, light and dark tokens, Ogbele presets, split bar, breakdown table, assumptions list). Rebuild: bundle `page/app/entry.ts` with esbuild (IIFE, minify) to `engine.js`, then replace `/*ENGINE*/` in the template. Also `page/barrel_to_budget.html` (chart page), `page/qa/index.html`, `page/study/index.html`.
 
 ## Front end: build plan (agreed with Charles)
-Look: app-style layout with sidebar or tabs, a strip of four headline figures, charts and tables in cards (inspired by a Bonsai-style dashboard). Borrow the layout only: no Bonsai branding or assets. Open decision: dark green hero with his content, or the current light slate look with that structure. His earlier checklist said no icons, badges or decoration, so settle that first.
+Look: app-style layout with sidebar or tabs, a strip of four headline figures, charts and tables in cards (inspired by a Bonsai-style dashboard). Borrow the layout only: no Bonsai branding or assets. Settled: dark green hero on the Story tab with his content; the whole site is dark-mode only now (the earlier light/dark toggle was removed). His earlier checklist said no icons, badges or decoration.
 Tabs: Story, Calculator, Insights (EDA charts and tables rebuilt as interactive charts from the CSVs in `docs/eda/`), Break-even, Ogbele, Method and assumptions.
 Story page: scrolling narrative, 4 to 6 chapters, one real number or chart each: dependence (73.9% to 25.8%), the layers, Ogbele, the honest gap, break-even, then "your turn". Draft the copy from his pitch; he rewrites it in his own voice.
 Extras agreed: (6) scenario comparison, two cases side by side; (7) "who gains, who loses" read-out (price where government take exceeds what the company keeps); (8) one-page summary as a Copy button plus a PDF saved in the folder. Published artifacts cannot start downloads or print, so no Download button.
@@ -43,5 +43,5 @@ Every chart and table gets a one-line "so what". Add a "what the model can't tel
 Files 1 to 4 are dashboard layout references (sidebar, tabs, four-figure strip, cards). `5_ui_checklist.jpg` is Charles's 20-point UI checklist. `hero_rig_worker_ai.png` is an AI-generated image Charles made for the story page hero. Label it as an illustration on the page, embed it as a compressed data URI (published pages cannot load remote images), and check the text on top of it for contrast in both themes. Reference screenshots from other products (Bonsai, WFP) are for layout ideas only: do not copy their branding, photos or wording.
 
 ## Housekeeping
-README.md is stale (says no interface, 45 tests, deepwater HCT an assumption). Update it.
+README.md was refreshed 2026-12-22 (test count, Ogbele/Akpo provenance, a trimmed "what's left" section). Keep it in sync with this file when either changes.
 Keep the email and artifact URLs out of shared pages.

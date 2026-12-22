@@ -67,6 +67,9 @@ details{border-top:1px solid var(--rule);padding-top:12px}
 summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:center}
 .adv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 @media (max-width:420px){.adv{grid-template-columns:1fr}}
+.bbbRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;max-width:460px;margin-bottom:12px}
+@media (max-width:480px){.bbbRow{grid-template-columns:1fr}}
+.bbbTable th.now,.bbbTable td.now{background:var(--accsoft)}
 .check{display:flex;gap:8px;align-items:center;min-height:44px;grid-column:1/-1;font-size:15px}
 .check input{width:20px;height:20px;accent-color:var(--acc)}
 .note{font-size:14px;color:var(--ink2);border-left:2px solid var(--rule);padding-left:12px}
@@ -91,6 +94,7 @@ details.sens .scroll{overflow-x:auto}
 :root[data-mode="scenarios"] #sensitivity-section,:root[data-mode="scenarios"] .bar,:root[data-mode="scenarios"] .legend,:root[data-mode="scenarios"] .tip,
 :root[data-mode="sensitivity"] #scenarios-section,:root[data-mode="sensitivity"] .bar,:root[data-mode="sensitivity"] .legend,:root[data-mode="sensitivity"] .tip{
   display:none}
+.print-only{display:none}
 @media print{
   body{background:#fff;color:#000;padding:0}
   .wrap{max-width:none}
@@ -100,6 +104,7 @@ details.sens .scroll{overflow-x:auto}
   .bar .seg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   details{display:block}
   summary{display:none}
+  .print-only{display:block}
 }
 .flags{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .flag{font-size:14px;color:var(--ink2)}
@@ -136,6 +141,7 @@ a:hover,a:focus-visible{text-decoration:underline}
   <button class="infobtn" type="button" aria-expanded="false" aria-controls="sub">i</button>
  </div>
  <p class="sub infopop inflow" id="sub" role="note" hidden></p>
+ <p id="printMeta" class="print-only sub" style="margin-top:4px"></p>
  <div class="bar" id="bar" role="img" aria-label="Split of revenue"></div>
  <div class="legend" id="legend"></div>
  <p class="tip" id="tip">Hover or tap a segment for its amount.</p>
@@ -148,6 +154,14 @@ a:hover,a:focus-visible{text-decoration:underline}
   <button class="infobtn" type="button" id="cmpbtn" aria-expanded="false" aria-controls="cmp" hidden>i</button>
   <p class="note infopop inflow" id="cmp" role="note" hidden></p>
   <p class="note" id="areanote" hidden></p>
+  <h3 style="margin:22px 0 4px;font-size:15px">Bear, base and bull</h3>
+  <p class="sub" style="margin-bottom:10px">Same field, same other settings as the calculator above, at three editable oil prices.</p>
+  <div class="bbbRow">
+   <div class="field"><label for="bbbBear">Bear, $ a barrel</label><input type="number" id="bbbBear" min="0" step="1" value="40"></div>
+   <div class="field"><label for="bbbBase">Base, $ a barrel</label><input type="number" id="bbbBase" min="0" step="1" value="70"></div>
+   <div class="field"><label for="bbbBull">Bull, $ a barrel</label><input type="number" id="bbbBull" min="0" step="1" value="100"></div>
+  </div>
+  <div class="scroll"><table class="tbl sensTable bbbTable" id="bbbTable"></table></div>
  </div>
  <details class="sens" id="sensitivity-section">
   <summary>Sensitivity analysis</summary>
@@ -338,13 +352,37 @@ function render(){
  $("flags").innerHTML=r.flags.length?r.flags.map(function(g){return '<div class="flag"><span class="chip '+g.status+'">'+g.status+'</span><span class="mono">'+g.key+'</span><br>'+esc(g.source)+'</div>'}).join(""):"All parameters used are verified.";
  lastF=f;lastRev=rev;lastTake=take;lastShare=share;
  renderSensitivity();
+ renderBBB();
+}
+function renderBBB(){
+ var bear=num("bbbBear"), base=num("bbbBase"), bull=num("bbbBull");
+ var cases=[["Bear",bear],["Base",base],["Bull",bull]].map(function(c){
+  var field=readAt(c[1]), r=E.computeYear(field);
+  return {label:c[0],price:c[1],field:field,r:r};
+ });
+ function hdr(c){return "<th"+(c.price===num("price")?' class="now"':"")+">"+c.label+", $"+c.price+"/bbl</th>"}
+ function row(label,get,fmt){return '<tr><td>'+label+'</td>'+cases.map(function(c){return '<td class="n'+(c.price===num("price")?" now":"")+'">'+fmt(get(c.r))+'</td>'}).join("")+'</tr>'}
+ var h="<thead><tr><th>Bear / base / bull</th>"+cases.map(hdr).join("")+"</tr></thead><tbody>";
+ h+=row("Revenue",function(r){return r.revenue},m);
+ h+=row("Royalty",function(r){return r.royaltyTotal},m);
+ h+=row("Hydrocarbon tax",function(r){return r.hct},m);
+ h+=row("Company income tax",function(r){return r.cit},m);
+ h+=row("Development levy",function(r){return r.developmentLevy},m);
+ h+=row("NDDC levy",function(r){return r.nddc},m);
+ h+='<tr class="tot"><td>Government take</td>'+cases.map(function(c){return '<td class="n'+(c.price===num("price")?" now":"")+'">'+m(c.r.governmentTake)+'</td>'}).join("")+'</tr>';
+ h+=row("Share of revenue",function(r){return r.revenue>0?r.governmentTake/r.revenue:0},pct);
+ h+=row("Company net cash",function(r){return r.companyNetCash},m);
+ $("bbbTable").innerHTML=h+"</tbody>";
 }
 var vals_=[];
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function buildSummary(){
  var r=res,f=lastF,lines=[];
  lines.push("Barrel to Budget: "+caseLabel(f));
+ lines.push("Generated "+new Date().toLocaleString());
  lines.push($("hl").textContent);
+ lines.push("");
+ lines.push("Inputs: "+(AREA_NAMES[f.area]||f.area)+", "+f.licence+", "+f.barrelsPerDay.toLocaleString()+" bopd, $"+(f.opexUsd/f.barrelsPerDay/f.daysInYear).toFixed(2)+"/bbl opex, $"+f.fiscalPriceUsd+"/bbl, assessment year "+f.assessmentYear+".");
  lines.push("");
  lines.push("Government take: "+m(r.governmentTake)+" ("+pct(lastShare)+" of revenue)");
  if(r.preFiscalCashProfit>0)lines.push("Share of pre-fiscal profit: "+pct(r.governmentTake/r.preFiscalCashProfit));
@@ -363,6 +401,7 @@ function buildSummary(){
   lines.push("Case B ("+caseLabel(f)+", now): take "+m(r.governmentTake)+", company net cash "+m(r.companyNetCash));
  }
  lines.push("");
+ lines.push(r.flags.length?"Assumptions: "+r.flags.length+" parameter(s) behind this result are not fully verified, see Method and assumptions.":"Assumptions: every parameter behind this result is verified.");
  lines.push("Not tax or legal advice. Model: Petroleum Industry Act 2021 and the Nigeria Tax Act 2025.");
  return lines.join("\n");
 }
@@ -370,6 +409,7 @@ function load(k){cur=PRE[k];edited=false;fill(cur);["p18","p17","p23"].forEach(f
 $("p18").onclick=function(){load("p18")};$("p17").onclick=function(){load("p17")};$("p23").onclick=function(){load("p23")};
 ["price","bpd","opex","area","lic","allow","capex","nddc","yr","cum","conv"].forEach(function(id){$(id).addEventListener("input",function(){edited=true;render()});$(id).addEventListener("change",function(){edited=true;render()})});
 $("sensVar").addEventListener("change",renderSensitivity);
+["bbbBear","bbbBase","bbbBull"].forEach(function(id){$(id).addEventListener("input",renderBBB);$(id).addEventListener("change",renderBBB)});
 $("tv").onclick=function(){var on=$("tbl").hidden;$("tbl").hidden=!on;$("tv").setAttribute("aria-pressed",on);$("tv").textContent=on?"Hide table":"View as table"};
 $("snap").onclick=function(){
  if(snapA){snapA=null;$("snap").textContent="Save this as Case A, to compare"}
@@ -388,7 +428,9 @@ function fallbackCopy(text,done){
  document.body.removeChild(ta);done();
 }
 $("printSum").onclick=function(){
- var det=document.querySelector("#out details");if(det)det.open=true;
+ var f=lastF;
+ $("printMeta").textContent="Generated "+new Date().toLocaleString()+". Inputs: "+(AREA_NAMES[f.area]||f.area)+", "+f.licence+", "+f.barrelsPerDay.toLocaleString()+" bopd, $"+(f.opexUsd/f.barrelsPerDay/f.daysInYear).toFixed(2)+"/bbl opex, $"+f.fiscalPriceUsd+"/bbl, assessment year "+f.assessmentYear+". Not tax or legal advice.";
+ document.querySelectorAll("#out details").forEach(function(d){d.open=true});
  window.print();
 };
 window.__probe=function(){return {hl:$("hl").textContent,take:res.governmentTake,share:res.governmentTakeShare}};

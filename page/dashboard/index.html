@@ -183,6 +183,19 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
 .hbar .val{font:13px var(--f-data);color:var(--ink);white-space:nowrap;min-width:52px;text-align:right}
 .hbarlabel{font:800 12px var(--f-body);letter-spacing:.03em;text-transform:uppercase;color:var(--ink2);margin:2px 0 -2px}
 
+.filters{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end}
+.filters .ffield{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2)}
+.filters select,.filters input[type=text]{font:400 14px var(--f-body);padding:7px 10px;border:2px solid var(--rule);
+  border-radius:8px;background:var(--bg);color:var(--ink);min-height:38px}
+.filters input[type=text]{min-width:180px}
+.filters .cats{display:flex;flex-wrap:wrap;gap:6px 14px;max-width:480px}
+.filters .cats label{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.filters .cats input{accent-color:var(--accent)}
+.filters button{min-height:38px;padding:0 14px;border:2px solid var(--rule);border-radius:8px;background:transparent;
+  color:var(--ink);font:500 13px var(--f-body);cursor:pointer}
+.filters button:hover{background:var(--accent-soft)}
+.filtersum{font:13px var(--f-data);color:var(--ink);background:var(--bg);border-radius:8px;padding:10px 14px}
+
 @media (max-width:820px){
   .hbar{grid-template-columns:100px 1fr auto}
   html,body{height:auto}
@@ -355,6 +368,28 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
     <div class="hbars" id="chartMixModel" role="img" aria-label="Modelled category mix, Ogbele 2018 under PIA and NTA"></div>
     <button class="infobtn" type="button" aria-expanded="false" aria-controls="noteMix">i</button>
     <p class="note infopop inflow" id="noteMix" role="note" hidden>Not a validation. It compares one field at one price against a 23 year economy wide total under a different, older regime. It's a structural comparison, not a statistical one. See <a href="/docs/eda/EDA_summary.md" target="_blank" rel="noopener">Part 2 of the EDA summary</a>.</p>
+  </div>
+
+  <div class="ichart">
+    <h2>Explore the data yourself</h2>
+    <p class="sowhat">Filter the same 6,018 rows above by year, category and company. Every number below is computed live from your filters, not pre-set.</p>
+    <div class="filters">
+      <div class="ffield"><label for="fltFrom">From year</label><select id="fltFrom"></select></div>
+      <div class="ffield"><label for="fltTo">To year</label><select id="fltTo"></select></div>
+      <div class="ffield"><label for="fltCompany">Company name contains</label><input type="text" id="fltCompany" placeholder="e.g. shell"></div>
+      <div class="ffield"><label>Payment group</label>
+        <label style="flex-direction:row;font-size:13px;gap:6px"><input type="checkbox" id="fltGroupCompany" checked> Company fiscal payment</label>
+        <label style="flex-direction:row;font-size:13px;gap:6px"><input type="checkbox" id="fltGroupState"> State sales / in kind</label>
+      </div>
+      <button type="button" id="fltReset">Reset filters</button>
+    </div>
+    <div class="ffield"><label>Category</label><div class="cats" id="fltCats"></div></div>
+    <p class="filtersum" id="fltSummary" role="status"></p>
+    <div class="hbarlabel" id="fltCoLabel">Top companies in this selection</div>
+    <div class="hbars" id="chartFltCompany" role="img" aria-label="Top companies in the current filter"></div>
+    <div class="hbarlabel">Category breakdown in this selection</div>
+    <div class="hbars" id="chartFltCategory" role="img" aria-label="Category breakdown in the current filter"></div>
+    <p class="note">Company names are not cleaned up in the source table (for example "Mobil" appears under 6 different spellings), so a name search can miss or split a single company. Totals above only count rows actually in the source table for the years selected; 2020 has none, and 2019's figure is a known currency-conversion error, not a real one, if either falls inside your range.</p>
   </div>
 
   <div class="stub">
@@ -551,6 +586,95 @@ main{flex:1;min-width:0;padding:28px clamp(16px,4vw,40px) 72px}
     if (m2) hBarList(m2, MIX_MODEL, {color:"var(--s1)", fmt:pct});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
+
+  // Interactive explore panel: fetches the row-level dataset (built by
+  // scripts/build-insights-data.ts from data/clean/og_payments_clean.csv) and
+  // recomputes every number live from the current year/category/company filters.
+  var EXPLORE_DATA = null, ALL_CATEGORIES = [];
+  function initExplore(){
+    var from = document.getElementById('fltFrom'), to = document.getElementById('fltTo');
+    if (!from || !to) return;
+    for (var y = 1999; y <= 2021; y++){
+      from.appendChild(el('option', {value:y})).textContent = y;
+      to.appendChild(el('option', {value:y})).textContent = y;
+    }
+    from.value = 1999; to.value = 2021;
+    fetch('/page/dashboard/assets/insights-data.json').then(function(r){ return r.json() }).then(function(d){
+      EXPLORE_DATA = d;
+      var cats = {};
+      d.rows.forEach(function(r){ cats[r[2]] = true });
+      ALL_CATEGORIES = Object.keys(cats).sort();
+      var host = document.getElementById('fltCats');
+      ALL_CATEGORIES.forEach(function(c){
+        var lbl = el('label', {});
+        var cb = el('input', {type:'checkbox'}); cb.checked = true; cb.dataset.cat = c;
+        cb.addEventListener('change', renderExplore);
+        lbl.appendChild(cb); lbl.appendChild(document.createTextNode(c));
+        host.appendChild(lbl);
+      });
+      ['fltFrom','fltTo','fltGroupCompany','fltGroupState'].forEach(function(id){
+        document.getElementById(id).addEventListener('change', renderExplore);
+      });
+      document.getElementById('fltCompany').addEventListener('input', renderExplore);
+      document.getElementById('fltReset').addEventListener('click', function(){
+        from.value = 1999; to.value = 2021;
+        document.getElementById('fltCompany').value = '';
+        document.getElementById('fltGroupCompany').checked = true;
+        document.getElementById('fltGroupState').checked = false;
+        Array.prototype.forEach.call(host.querySelectorAll('input'), function(cb){ cb.checked = true });
+        renderExplore();
+      });
+      renderExplore();
+    }).catch(function(){
+      var sum = document.getElementById('fltSummary');
+      if (sum) sum.textContent = 'Could not load the underlying dataset (insights-data.json).';
+    });
+  }
+  function renderExplore(){
+    if (!EXPLORE_DATA) return;
+    var yFrom = +document.getElementById('fltFrom').value, yTo = +document.getElementById('fltTo').value;
+    if (yFrom > yTo){ var t = yFrom; yFrom = yTo; yTo = t; }
+    var company = document.getElementById('fltCompany').value.trim().toLowerCase();
+    var wantCompanyGroup = document.getElementById('fltGroupCompany').checked;
+    var wantStateGroup = document.getElementById('fltGroupState').checked;
+    var checkedCats = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#fltCats input:checked'), function(cb){ checkedCats[cb.dataset.cat] = true });
+    var entities = EXPLORE_DATA.entities;
+    var byEntity = {}, byCategory = {}, total = 0, rowCount = 0;
+    EXPLORE_DATA.rows.forEach(function(r){
+      var year = r[0], entity = entities[r[1]], category = r[2], group = r[3], usd = r[4];
+      if (year < yFrom || year > yTo) return;
+      if (!checkedCats[category]) return;
+      if (group === 'company' && !wantCompanyGroup) return;
+      if (group === 'state' && !wantStateGroup) return;
+      if (company && entity.toLowerCase().indexOf(company) === -1) return;
+      byEntity[entity] = (byEntity[entity] || 0) + usd;
+      byCategory[category] = (byCategory[category] || 0) + usd;
+      total += usd; rowCount++;
+    });
+    var sum = document.getElementById('fltSummary');
+    var entityCount = Object.keys(byEntity).length;
+    var warn = [];
+    if (yFrom <= 2020 && yTo >= 2020) warn.push('2020 has no rows in the source table.');
+    if (yFrom <= 2019 && yTo >= 2019) warn.push("2019's figure is a known currency-conversion error, far too low to be real.");
+    if (rowCount === 0){
+      sum.textContent = 'No rows match this selection.' + (warn.length ? ' ' + warn.join(' ') : '');
+    } else {
+      sum.textContent = bn(total/1e9) + ' across ' + entityCount + ' ' + (entityCount===1?'entity':'entities') +
+        ', ' + rowCount + ' row' + (rowCount===1?'':'s') + ', ' + yFrom + '\u2013' + yTo + '.' + (warn.length ? ' ' + warn.join(' ') : '');
+    }
+    var coLabel = document.getElementById('fltCoLabel');
+    coLabel.textContent = 'Top companies in this selection' + (company ? ' (matching "' + company + '")' : '');
+    var c1 = document.getElementById('chartFltCompany');
+    var entRows = Object.keys(byEntity).map(function(e){ return [e, byEntity[e]/1e9] }).sort(function(a,b){ return b[1]-a[1] }).slice(0,15);
+    if (entRows.length) hBarList(c1, entRows, {color:'var(--s1)', pct:true, total:total/1e9});
+    else c1.innerHTML = '';
+    var c2 = document.getElementById('chartFltCategory');
+    var catRows = Object.keys(byCategory).map(function(c){ return [c, byCategory[c]/1e9] }).sort(function(a,b){ return b[1]-a[1] });
+    if (catRows.length) hBarList(c2, catRows, {color:'var(--s3)', pct:true, total:total/1e9});
+    else c2.innerHTML = '';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initExplore); else initExplore();
 })();
 </script>
 </body></html>

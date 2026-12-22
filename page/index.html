@@ -145,6 +145,16 @@ a:hover,a:focus-visible{text-decoration:underline}
     <p class="sub" style="margin-top:10px">This table is built automatically from the calculator's own parameter list, so it can't go out of sync with the engine. <span id="registerCounts"></span> Each link points to a canonical copy of the Act, not a specific section anchor. A date only appears where I've personally reread that row against the linked text. No date means I haven't reread it this way yet, even if it was verified earlier.</p>
     <div class="scroll"><table class="tbl" id="register"></table></div>
   </details>
+  <details style="margin-top:16px">
+    <summary>Independent checks and hand-worked workings</summary>
+    <p class="sub" style="margin-top:10px">Four different kinds of check, kept separate so none is mistaken for another:</p>
+    <ul class="plain">
+      <li><b>Hand-worked examples.</b> Two toy fields, computed by hand line by line and cross-checked against the engine's own test suite. <a href="/docs/hand-calculation.md" target="_blank" rel="noopener">hand-calculation.md</a></li>
+      <li><b>Independent recalculation.</b> A full field lifecycle re-derived in a separate script that does not import the engine, used to check the onshore archetype. <a href="/docs/lifecycle-check.py" target="_blank" rel="noopener">lifecycle-check.py</a></li>
+      <li><b>Real-field counterfactuals, not validations.</b> Ogbele, a real Niger Delta field, run through the calculator for three separate years and compared against what was actually reported paid, with every gap and unresolved discrepancy listed. <a href="/docs/ogbele-2017-comparison.md" target="_blank" rel="noopener">2017</a> &middot; <a href="/docs/ogbele-2018-comparison.md" target="_blank" rel="noopener">2018</a> &middot; <a href="/docs/ogbele-2023-comparison.md" target="_blank" rel="noopener">2023</a></li>
+      <li><b>External evidence.</b> Akpo (OML 130), a deep offshore field, checked against a genuine NEITI field-level payment receipt rather than a company's own report. Royalty only, since no cost data is published for that field. <a href="/docs/akpo-2023-royalty-check.md" target="_blank" rel="noopener">akpo-2023-royalty-check.md</a></li>
+    </ul>
+  </details>
   <span class="infowrap" style="margin-top:16px">
     <button class="infobtn" type="button" aria-expanded="false" aria-controls="methodnote">i</button>
     <span class="infopop" id="methodnote" role="note" hidden>Not tax or legal advice. Results change with the archetype inputs, so treat the shape of the curves as the finding, not the exact figures.</span>

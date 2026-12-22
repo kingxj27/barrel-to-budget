@@ -231,3 +231,91 @@ describe("NDDC deductibility for company income tax (verified, NTA s.68(1)(h))",
     expect(hand.governmentTake - dflt.governmentTake).toBeCloseTo(0.3 * 4_500_000, 2);
   });
 });
+
+/**
+ * Boundary and stress tests (Fix List item 09): zero production, a loss-making field, and an
+ * extreme price, checking the model degrades to sensible, non-NaN numbers and the cash
+ * reconciliation identity holds throughout rather than relying only on the toy-field cases above.
+ */
+describe("boundary: zero production", () => {
+  const zero = computeYear(
+    toyField({ barrelsPerDay: 0, opexUsd: 5_000_000, capitalAllowanceUsd: 2_000_000, nddcBudgetUsd: 1_000_000 }),
+  );
+
+  it("has zero revenue, zero royalty, and no NaN anywhere in the result", () => {
+    expect(zero.barrels).toBe(0);
+    expect(zero.revenue).toBe(0);
+    expect(zero.royaltyTotal).toBe(0);
+    for (const [k, v] of Object.entries(zero)) {
+      if (typeof v === "number") expect(Number.isNaN(v), `${k} is NaN`).toBe(false);
+    }
+  });
+
+  it("floors HCT and CIT chargeable profit at zero rather than going negative", () => {
+    expect(zero.hctChargeableProfit).toBe(0);
+    expect(zero.citBase).toBe(0);
+    expect(zero.hct).toBe(0);
+    expect(zero.cit).toBe(0);
+  });
+
+  it("forces the whole cost-price-cap base to carry forward, since 65% of zero revenue is zero", () => {
+    expect(zero.costCap).toBe(0);
+    expect(zero.costsAllowed).toBe(0);
+    expect(zero.cprExcessCarriedForward).toBeCloseTo(zero.costsBeforeCap, 6);
+  });
+
+  it("still charges the budget-based NDDC levy, since it is not a function of barrels", () => {
+    expect(zero.nddc).toBeGreaterThan(0);
+    expect(zero.governmentTake).toBeCloseTo(zero.nddc, 6);
+  });
+
+  it("reports no government take share, since pre-fiscal cash profit is not positive", () => {
+    expect(zero.preFiscalCashProfit).toBeLessThanOrEqual(0);
+    expect(zero.governmentTakeShare).toBeNull();
+  });
+
+  it("reconciles: government take plus HCDT plus company net cash equals pre-fiscal cash profit", () => {
+    expect(zero.governmentTake + zero.hcdt + zero.companyNetCash).toBeCloseTo(zero.preFiscalCashProfit, 6);
+  });
+});
+
+describe("boundary: a loss-making field (low price, high relative cost)", () => {
+  const lossField = toyField({ barrelsPerDay: 5_000, fiscalPriceUsd: 10, opexUsd: 40_000_000, capitalAllowanceUsd: 30_000_000 });
+  const r = computeYear(lossField);
+
+  it("has negative pre-fiscal cash profit and no government take share", () => {
+    expect(r.preFiscalCashProfit).toBeLessThan(0);
+    expect(r.governmentTakeShare).toBeNull();
+  });
+
+  it("still floors HCT and CIT chargeable profit at zero rather than a negative tax", () => {
+    expect(r.hctChargeableProfit).toBeGreaterThanOrEqual(0);
+    expect(r.citBase).toBeGreaterThanOrEqual(0);
+    expect(r.hct).toBeGreaterThanOrEqual(0);
+    expect(r.cit).toBeGreaterThanOrEqual(0);
+  });
+
+  it("still owes royalty, since royalty is charged on production value, not profit", () => {
+    expect(r.royaltyTotal).toBeGreaterThan(0);
+  });
+
+  it("reconciles without double counting", () => {
+    expect(r.governmentTake + r.hcdt + r.companyNetCash).toBeCloseTo(r.preFiscalCashProfit, 6);
+  });
+});
+
+describe("boundary: an extreme oil price", () => {
+  it("caps the price-royalty rate at the top rate rather than extrapolating past it", () => {
+    const extreme = computeYear(toyField({ fiscalPriceUsd: 500 }));
+    const expectedRate = DEFAULT_PARAMS.priceRoyalty.rateAtHigh.value;
+    expect(extreme.royaltyPrice / extreme.revenue).toBeCloseTo(expectedRate, 6);
+    for (const [k, v] of Object.entries(extreme)) {
+      if (typeof v === "number") expect(Number.isNaN(v), `${k} is NaN`).toBe(false);
+    }
+  });
+
+  it("reconciles at an extreme price same as at a normal one", () => {
+    const extreme = computeYear(toyField({ fiscalPriceUsd: 500 }));
+    expect(extreme.governmentTake + extreme.hcdt + extreme.companyNetCash).toBeCloseTo(extreme.preFiscalCashProfit, 6);
+  });
+});

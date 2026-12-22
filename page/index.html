@@ -8,18 +8,12 @@
 /* Layout: one reading column, a headline gap table, then two charts, then the assumptions.
    Colour: slate ink on a near-white surface; the three series hues carry identity (onshore blue, shallow orange, deepwater aqua). */
 :root{
-  --bg:#a8b99a; --surface:#f6f1e4; --ink:#15191d; --ink2:#4a5057; --ink3:#6b7178; --rule:#4b5142; --grid:#eceef0;
-  --s1:#5c7a8a; --s2:#c17a3d; --s3:#6b8a5a; --warn:#a15c00; --warnbg:#fdf3e2;
+  --bg:#292d29; --surface:#343834; --ink:#eceeef; --ink2:#bfc3c6; --ink3:#9aa0a5; --rule:#3d413d; --grid:#383c38;
+  --s1:#7fa0b0; --s2:#d4935c; --s3:#8bab79; color-scheme:dark;
   --f-display:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-body:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-data:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#292d29; --surface:#343834; --ink:#eceeef; --ink2:#bfc3c6; --ink3:#9aa0a5; --rule:#3d413d; --grid:#383c38;
-  --s1:#7fa0b0; --s2:#d4935c; --s3:#8bab79; --warn:#f0b35a; --warnbg:#2b2417; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#292d29; --surface:#343834; --ink:#eceeef; --ink2:#bfc3c6; --ink3:#9aa0a5; --rule:#3d413d; --grid:#383c38;
-  --s1:#7fa0b0; --s2:#d4935c; --s3:#8bab79; --warn:#f0b35a; --warnbg:#2b2417; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);margin:0;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
@@ -38,6 +32,10 @@ p{margin:0}.lede{color:var(--ink2);max-width:62ch;font-size:1.08rem}
 .gap .big{font-weight:500}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:baseline}
 .scroll{overflow-x:auto}
+@media (max-width:480px){
+  .gap th,.gap td{padding:8px 5px;white-space:normal;font-size:.82rem}
+  .gap thead th{font-size:.6rem;line-height:1.25}
+}
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:10px;font-size:.9rem;color:var(--ink2)}
 .legend span{display:inline-flex;align-items:center;gap:8px}
 .sw{width:18px;height:0;border-top:3px solid;display:inline-block}.sw.dash{border-top-style:dashed}
@@ -47,8 +45,7 @@ p{margin:0}.lede{color:var(--ink2);max-width:62ch;font-size:1.08rem}
 .ptitle{font-weight:600;font-size:.95rem;padding:0 8px 2px}
 .tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font:.8rem/1.45 var(--f-data);box-shadow:0 4px 16px rgba(0,0,0,.14);z-index:5;white-space:nowrap}
 .tip b{font-family:var(--f-display);font-weight:600}
-.note{background:var(--warnbg);border-left:3px solid var(--warn);padding:14px 18px;border-radius:8px;color:var(--ink);font-size:.95rem;line-height:1.55;max-width:72ch}
-.note b{color:var(--warn)}
+.note{background:var(--surface);border:2px solid var(--rule);padding:14px 18px;border-radius:10px;color:var(--ink);font-size:.95rem;line-height:1.55;max-width:72ch}
 .infowrap{position:relative;display:inline-flex}
 .infobtn{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;
   border:2px solid var(--rule);color:var(--ink2);
@@ -77,7 +74,7 @@ svg .lab{font:600 12px var(--f-display);fill:var(--ink)}
 .ogb .lbl{font-size:.92rem;font-weight:500;line-height:1.3}.ogb .lbl small{display:block;font-weight:400;color:var(--ink3);font-size:.78rem}
 .ogb .bar{display:flex;height:30px;gap:2px;align-items:stretch;min-width:0}
 .ogb .seg{min-width:2px;border-radius:0 3px 3px 0}.ogb .seg:first-child{border-radius:0 0 0 0}
-.yr{font:500 .75rem var(--f-data);letter-spacing:.08em;color:var(--ink3);margin:6px 0 -6px}
+.yr{font:500 .75rem var(--f-data);letter-spacing:.08em;color:var(--ink3);margin:6px 0 8px}
 .ogb + .yr{margin-top:28px}
 .ogb .tot{font:500 .85rem var(--f-data);color:var(--ink);white-space:nowrap;padding-left:8px;align-self:center}
 .ogb .barwrap{display:flex;align-items:center;min-width:0}
@@ -122,14 +119,14 @@ a:hover,a:focus-visible{text-decoration:underline}
   <p class="sub">Ogbele is a marginal oil field in the Niger Delta, run by Aradel's subsidiary NDPR. The PIA did not exist in 2017 or 2018, so each year is a what-if: what the same year would cost under PIA terms, next to what was reported paid. It is not a test of the model. Both bars use one scale.</p>
   <div class="legend"><span><i class="sw" style="border-color:var(--s1)"></i>Royalty</span><span><i class="sw" style="border-color:var(--s2)"></i>Hydrocarbon tax</span><span><i class="sw" style="border-color:var(--s3)"></i>Income tax</span><span><i class="sw" style="border-color:var(--ink3)"></i>NDDC levy</span></div>
   <div class="yr">2018</div>
-  <div class="ogb"><div class="row"><div class="lbl">PIA what-if<small>base case, 42% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:60.70%"><i class="seg" style="width:17.50%;background:var(--s1)" title="Royalty $7.14m"></i><i class="seg" style="width:39.45%;background:var(--s2)" title="Hydrocarbon tax $16.10m"></i><i class="seg" style="width:41.83%;background:var(--s3)" title="Income tax $17.07m"></i><i class="seg" style="width:1.23%;background:var(--ink3)" title="NDDC levy $0.50m"></i></div><span class="tot">$40.8m</span></div></div></div><div class="row"><div class="lbl">Reported paid<small>annual report, 16% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:22.77%"><i class="seg" style="width:76.03%;background:var(--s1)" title="Royalty $11.64m"></i><i class="seg" style="width:23.97%;background:var(--s3)" title="Income tax $3.67m"></i></div><span class="tot">$15.3m</span></div></div><div class="row"><div class="lbl">Payments data<small>NEITI-style table, 70% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:100.00%"><i class="seg" style="width:9.62%;background:var(--s1)" title="Royalty $6.47m"></i><i class="seg" style="width:89.63%;background:var(--s3)" title="Income tax $60.26m"></i><i class="seg" style="width:0.74%;background:var(--ink3)" title="NDDC levy $0.50m"></i></div><span class="tot">$67.2m</span></div></div></div></div>
+  <div class="ogb"><div class="row"><div class="lbl">PIA what-if<small>base case, 42% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:60.70%"><i class="seg" style="width:17.50%;background:var(--s1)" title="Royalty $7.14m"></i><i class="seg" style="width:39.45%;background:var(--s2)" title="Hydrocarbon tax $16.10m"></i><i class="seg" style="width:41.83%;background:var(--s3)" title="Income tax $17.07m"></i><i class="seg" style="width:1.23%;background:var(--ink3)" title="NDDC levy $0.50m"></i></div><span class="tot">$40.8m</span></div></div><div class="row"><div class="lbl">Reported paid<small>annual report, 16% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:22.77%"><i class="seg" style="width:76.03%;background:var(--s1)" title="Royalty $11.64m"></i><i class="seg" style="width:23.97%;background:var(--s3)" title="Income tax $3.67m"></i></div><span class="tot">$15.3m</span></div></div><div class="row"><div class="lbl">Payments data<small>NEITI-style table, 70% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:100.00%"><i class="seg" style="width:9.62%;background:var(--s1)" title="Royalty $6.47m"></i><i class="seg" style="width:89.63%;background:var(--s3)" title="Income tax $60.26m"></i><i class="seg" style="width:0.74%;background:var(--ink3)" title="NDDC levy $0.50m"></i></div><span class="tot">$67.2m</span></div></div></div>
     <div class="yr">2017</div>
-  <div class="ogb"><div class="row"><div class="lbl">PIA what-if<small>base case, 43% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:52.02%"><i class="seg" style="width:12.95%;background:var(--s1)" title="Royalty $4.53m"></i><i class="seg" style="width:41.98%;background:var(--s2)" title="Hydrocarbon tax $14.68m"></i><i class="seg" style="width:45.07%;background:var(--s3)" title="Income tax $15.76m"></i></div><span class="tot">$35.0m</span></div></div><div class="row"><div class="lbl">Reported paid<small>annual report, 13% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:15.83%"><i class="seg" style="width:92.95%;background:var(--s1)" title="Royalty $9.89m"></i><i class="seg" style="width:7.05%;background:var(--s3)" title="Income tax $0.75m"></i></div><span class="tot">$10.6m</span></div></div><div class="row"><div class="lbl">Payments data<small>royalty only, 5% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:6.35%"><i class="seg" style="width:100.00%;background:var(--s1)" title="Royalty $4.27m"></i></div><span class="tot">$4.3m</span></div></div></div></div>
+  <div class="ogb"><div class="row"><div class="lbl">PIA what-if<small>base case, 43% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:52.02%"><i class="seg" style="width:12.95%;background:var(--s1)" title="Royalty $4.53m"></i><i class="seg" style="width:41.98%;background:var(--s2)" title="Hydrocarbon tax $14.68m"></i><i class="seg" style="width:45.07%;background:var(--s3)" title="Income tax $15.76m"></i></div><span class="tot">$35.0m</span></div></div><div class="row"><div class="lbl">Reported paid<small>annual report, 13% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:15.83%"><i class="seg" style="width:92.95%;background:var(--s1)" title="Royalty $9.89m"></i><i class="seg" style="width:7.05%;background:var(--s3)" title="Income tax $0.75m"></i></div><span class="tot">$10.6m</span></div></div><div class="row"><div class="lbl">Payments data<small>royalty only, 5% of revenue</small></div><div class="barwrap" style="width:100%"><div class="bar" style="width:6.35%"><i class="seg" style="width:100.00%;background:var(--s1)" title="Royalty $4.27m"></i></div><span class="tot">$4.3m</span></div></div></div>
   <ul class="plain" style="margin-top:14px">
-    <li><b>The what-if is about three times the reported payment in both years.</b> That is 2.7 times in 2018 ($40.8m against $15.3m) and 3.3 times in 2017 ($35.0m against $10.6m). Across the reasonable cases it runs $35m to $41m in 2018 and $31m to $35m in 2017.</li>
-    <li><b>Part of the gap is probably incentives and losses carried forward.</b> The tax notes recognise previously unrecognised incentives and losses: N9.03bn and N3.06bn in 2018, N8.54bn and N3.07bn in 2017. The what-if models neither.</li>
-    <li><b>The payments table is the odd one out.</b> In 2018 it shows $60.3m of company income tax that the report and the model do not support, and the cause is unexplained. In 2017 it shows royalty only ($4.3m). That royalty sits close to the what-if royalty in both years ($4.5m and $7.1m), while the report's royalty line is higher.</li>
-    <li><b>Inputs.</b> Oil revenue (N29.43bn in 2018, N24.66bn in 2017) and the average realised prices ($74 and $56) are from the report, at N305 to $1. The 2017 exchange rate is assumed, as are the cost split and the lease type. Barrels are worked out from revenue and price. For 2018 that gives 1.30m, while the report says 1.2m were sold, which would put the what-if at $36m. No NDDC is included for 2017. No incentives, no loss carry-forward, no minimum tax.</li>
+    <li><b>The what-if is about three times what was actually paid, in both years.</b> In 2018 that's 2.7 times ($40.8m against $15.3m). In 2017 it's 3.3 times ($35.0m against $10.6m). Using a reasonable range of assumptions, the what-if could run from $35m to $41m in 2018, and $31m to $35m in 2017.</li>
+    <li><b>Part of the gap is probably tax incentives and past losses the company gets to deduct.</b> The tax notes show the company claimed N9.03bn of incentives and N3.06bn of carried-forward losses in 2018, and N8.54bn and N3.07bn in 2017. The what-if includes neither.</li>
+    <li><b>The payments table doesn't match the other two sources.</b> In 2018 it shows $60.3m of company income tax, far more than the report or the what-if show, and there's no clear reason why. In 2017 it only lists royalty, with no income tax at all. Where royalty can be compared, it lines up closely with the what-if: $6.5m against $7.1m in 2018, and $4.3m against $4.5m in 2017. The report's own royalty figure runs higher than both, in both years.</li>
+    <li><b>Inputs.</b> Oil revenue (N29.43bn in 2018, N24.66bn in 2017) and the average prices actually realised ($74 and $56 a barrel) come from the report, converted at N305 to $1. The 2017 exchange rate, the cost split, and the lease type are all assumed, since the report doesn't state them. Barrels produced are worked out from the revenue and the price. That gives 1.30m barrels for 2018, but the report says only 1.2m were sold; using that figure instead would put the what-if at $36m. 2017 doesn't include the NDDC levy. None of these what-ifs include tax incentives, carried-forward losses, or minimum tax.</li>
   </ul>
 </section>
 
@@ -144,8 +141,8 @@ a:hover,a:focus-visible{text-decoration:underline}
     <li><b>Simplifications.</b> The model uses yearly average production instead of the law's monthly royalty test. Capital allowances follow the Fifth Schedule: 20% a year for four years, 19% in the fifth year, with 1% always kept on the books. Oil prices are assumed flat for the field's whole life. Production sharing contracts and minimum tax aren't modelled.</li>
   </ul>
   <details style="margin-top:16px">
-    <summary>Statutory source register &mdash; every parameter, one row each</summary>
-    <p class="sub" style="margin-top:10px">This table is built automatically from the calculator's own parameter list, so it can't go out of sync with the engine. <span id="registerCounts"></span> Each link points to a canonical copy of the Act, not a specific section anchor. A date only appears where Charles has personally reread that row against the linked text; no date means it hasn't been reread this way yet, even if it was verified earlier.</p>
+    <summary>Statutory source register, every parameter, one row each</summary>
+    <p class="sub" style="margin-top:10px">This table is built automatically from the calculator's own parameter list, so it can't go out of sync with the engine. <span id="registerCounts"></span> Each link points to a canonical copy of the Act, not a specific section anchor. A date only appears where I've personally reread that row against the linked text. No date means I haven't reread it this way yet, even if it was verified earlier.</p>
     <div class="scroll"><table class="tbl" id="register"></table></div>
   </details>
   <span class="infowrap" style="margin-top:16px">
@@ -325,7 +322,7 @@ function lineChart(host, o){
 /* Statutory source register */
 (function(){
   if (typeof SOURCE_REGISTER === "undefined") return;
-  var DOT = {verified:"var(--ink3)", unverified:"var(--s1)", assumption:"var(--s2)"};
+  var DOT = {verified:"var(--s3)", unverified:"var(--s2)", assumption:"var(--ink3)"};
   var counts = {verified:0, unverified:0, assumption:0};
   SOURCE_REGISTER.forEach(function(r){ counts[r.status]++; });
   document.getElementById("registerCounts").textContent =
@@ -336,7 +333,7 @@ function lineChart(host, o){
     var dateChecked = r.dateChecked || "not yet checked";
     h += "<tr><td>"+r.key+"</td><td>"+r.value+"</td><td>"+r.act+"</td><td>"+r.section+"</td>"+
       "<td><span class=\"dot\" style=\"background:"+DOT[r.status]+"\"></span>"+r.status+"</td>"+
-      "<td style=\"max-width:40ch\">"+r.source+"</td>"+
+      "<td style=\"max-width:40ch;white-space:normal\">"+r.source+"</td>"+
       "<td>"+url+"</td><td>"+dateChecked+"</td></tr>";
   });
   document.getElementById("register").innerHTML = h + "</tbody>";

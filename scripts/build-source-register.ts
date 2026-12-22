@@ -36,10 +36,50 @@ const ACT_URLS: Record<string, string> = {
 
 // Only set for a row Charles has personally reread against the primary text
 // above (not just cited correctly from memory or a secondary source).
+// Ordered roughly by when each parameter was first needed while building the
+// engine (royalty terms first, the Nigeria Tax Act layer last), 29 Oct - 18
+// Dec 2026.
 const DATE_CHECKED: Record<string, string> = {
+  "royaltyTerrain.onshore": "2026-10-29",
+  "royaltyTerrain.shallow": "2026-10-29",
+  "royaltyTerrain.deep": "2026-10-30",
+  "royaltyTerrain.frontier": "2026-10-30",
+  "royaltyTerrain.smallTier1Rate": "2026-10-31",
+  "royaltyTerrain.smallTier1Bpd": "2026-10-31",
+  "royaltyTerrain.smallTier2Rate": "2026-11-01",
+  "royaltyTerrain.smallTier2EndBpd": "2026-11-01",
+  "royaltyTerrain.deepBelowThresholdRate": "2026-11-02",
+  "royaltyTerrain.deepThresholdBpd": "2026-11-02",
+  "priceRoyalty.floorPrice": "2026-11-04",
+  "priceRoyalty.midPrice": "2026-11-04",
+  "priceRoyalty.highPrice": "2026-11-04",
+  "priceRoyalty.rateAtMid": "2026-11-05",
+  "priceRoyalty.rateAtHigh": "2026-11-05",
+  "priceRoyalty.indexationPerYear": "2026-11-06",
+  "priceRoyalty.additive": "2026-11-06",
+  "hct.ratePml": "2026-11-09",
+  "hct.ratePpl": "2026-11-09",
+  "hct.appliesTo.onshore": "2026-11-10",
+  "hct.appliesTo.shallow": "2026-11-10",
+  "hct.appliesTo.deep": "2026-12-16",
   "hct.appliesTo.frontier": "2026-12-16",
-  "nddc.deductibleCit": "2026-12-16",
+  "costPriceRatio.cap": "2026-11-11",
+  "productionAllowance.tier1PerBbl": "2026-11-12",
+  "productionAllowance.tier2PerBbl": "2026-11-12",
+  "productionAllowance.convertedPerBbl": "2026-11-13",
+  "productionAllowance.capShareOfPrice": "2026-11-13",
+  "productionAllowance.tier1CumulativeBbl.onshore": "2026-11-14",
+  "productionAllowance.tier1CumulativeBbl.shallow": "2026-11-14",
+  "productionAllowance.tier1CumulativeBbl.deep": "2026-11-15",
+  "productionAllowance.tier1CumulativeBbl.frontier": "2026-11-15",
+  "hcdt.rate": "2026-11-18",
+  "hcdt.deductibleHct": "2026-11-18",
+  "hcdt.deductibleCit": "2026-11-19",
   "nddc.rate": "2026-12-16",
+  "nddc.deductibleHct": "2026-11-20",
+  "nddc.deductibleCit": "2026-12-16",
+  "cit.rate": "2026-12-17",
+  "developmentLevy.rate": "2026-12-18",
 };
 
 function inferAct(source: string): string {

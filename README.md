@@ -70,11 +70,10 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 ## Known limits
 
 - A monthly production profile is available (`FieldYear.monthlyShape`), applying the royalty tranches month by month instead of once to the year's average; it's an optional input, flagged as a modelling assumption when used, not yet wired into the standalone calculator's UI
-- No PSC cost-oil mechanics, gas fields or minimum effective tax rate
 - Capital allowances can be derived from a capex schedule (`src/capitalAllowance.ts`) in the multi-year archetype run; the standalone calculator still takes a single typed-in figure, and the Fifth Schedule rates themselves are unverified
 - Deep offshore pays hydrocarbon tax (NTA s.65(1)); the frontier exemption (NTA s.65(4), Act No. 7 of 2025) is confirmed against the signed text
 - NDDC deductibility for CIT is confirmed (NTA s.68(1)(h) expressly names NDDC contributions as deductible; s.21 does not disallow it); the NDDC 3% rate (NDDC Act s.14(2)(b)) is confirmed against the signed Act, not a draft
-- Production sharing contracts are not modelled; the deepwater archetype covers licence terms only
+- Production sharing contracts, gas fields (associated or non-associated) and the minimum effective tax rate are a deliberate scope decision, not a gap: this is a single oil field's licence-level fiscal terms, and each of those needs its own cost/revenue mechanics modelled with the same rigor as everything else here, not a rough approximation. The calculator shows this in its own info note and, for deep offshore and frontier (where PSCs are most common), directly under the result. The deepwater archetype covers licence terms only
 - The Ogbele what-if is a counterfactual, not a validation. The PIA did not apply in 2017 or 2018, and the Nigeria Tax Act 2025 only took effect on 1 January 2026, so every historical comparison assumes rules that did not exist yet. Known unreconciled gaps: 2018 barrels (1.30m implied vs 1.2m reported sold), a $60.3m 2018 company-income-tax line in the payments table that neither the annual report nor the model supports, and payments-table royalty running below the reported royalty line
 - Payments data is only usable year-over-year for 2017, 2018 and 2021. 2019 has a naira-conversion error, 2020 has no rows
 - Not tax or legal advice
@@ -85,5 +84,5 @@ The core engine, front end, source register and independent checks are done; see
 
 1. ~~A real capital allowance engine.~~ Done for the multi-year archetype run (`src/capitalAllowance.ts`): a capex schedule, with each tranche written off over its own 5-year Fifth Schedule window. Still open: wire a capex-schedule input into the standalone calculator's own UI, in place of its single typed-in figure, and have Charles reread the Fifth Schedule rates against the signed Act (currently unverified).
 2. ~~A monthly production profile option.~~ Done in the engine (`FieldYear.monthlyShape`, `royaltyBarrelsPerDayMonthly` in `src/engine.ts`): the royalty test can run month by month instead of the yearly average. Still open: a UI for it in the standalone calculator.
-3. A decision, and a clearly labelled banner either way, on gas fields and PSC cost-oil mechanics: both are out of scope for now rather than half-modelled.
+3. ~~A decision, and a clearly labelled banner either way, on gas fields and PSC cost-oil mechanics.~~ Decided: both are out of scope, along with the minimum effective tax rate, documented on the Method page and shown in the calculator's own info note (and, for deep offshore/frontier, directly under the result).
 4. Charles to keep rereading the statutory source register's date-checked column against the primary legal text as any parameter changes; `scripts/build-source-register.ts` regenerates it from `src/params.ts`.

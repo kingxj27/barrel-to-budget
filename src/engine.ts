@@ -20,6 +20,29 @@ export function royaltyBarrelsPerDay(bpd: number, area: Area, t: Params["royalty
   return tier1 * t.smallTier1Rate.value + tier2 * t.smallTier2Rate.value + above * terrain;
 }
 
+/** Calendar month lengths (non-leap, summing to 365), scaled proportionally if daysInYear differs. */
+function daysPerMonth(daysInYear: number): number[] {
+  const base = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (daysInYear === 365) return base;
+  const scale = daysInYear / 365;
+  return base.map((d) => d * scale);
+}
+
+/**
+ * Production royalty, assessed month by month against a production shape, instead of once against
+ * the year's average (PIA Seventh Schedule para 10's bpd tranches are meant to apply to actual
+ * production, not a smoothed annual figure: see README "Known limits"). `shape` is 12 relative
+ * production weights for Jan-Dec, scaled so the day-weighted average equals `avgBpd`. Returns an
+ * equivalent royalty-barrels-per-day figure, for the same revenue formula as the flat case.
+ */
+export function royaltyBarrelsPerDayMonthly(avgBpd: number, shape: number[], area: Area, t: Params["royaltyTerrain"], daysInYear: number): number {
+  const days = daysPerMonth(daysInYear);
+  const totalShapeDays = shape.reduce((sum, w, i) => sum + w * days[i]!, 0);
+  const scale = totalShapeDays > 0 ? (avgBpd * daysInYear) / totalShapeDays : 0;
+  const totalRoyaltyBarrels = shape.reduce((sum, w, i) => sum + royaltyBarrelsPerDay(w * scale, area, t) * days[i]!, 0);
+  return totalRoyaltyBarrels / daysInYear;
+}
+
 /** Price royalty rate at a fiscal oil price: 0 below the floor, linear to the mid and high benchmarks, flat above. */
 export function priceRoyaltyRate(priceUsd: number, p: Params["priceRoyalty"], assessmentYear: number): number {
   const idx = p.indexationPerYear.value;
@@ -78,7 +101,17 @@ export function computeYear(field: FieldYear, params: Params = DEFAULT_PARAMS): 
   // Royalties
   const t = params.royaltyTerrain;
   (Object.keys(t) as Array<keyof typeof t>).forEach((k) => use(`royaltyTerrain.${k}`, t[k]));
-  const royaltyTerrain = royaltyBarrelsPerDay(field.barrelsPerDay, field.area, t) * field.daysInYear * field.fiscalPriceUsd;
+  let royaltyTerrainBpd = royaltyBarrelsPerDay(field.barrelsPerDay, field.area, t);
+  if (field.monthlyShape) {
+    royaltyTerrainBpd = royaltyBarrelsPerDayMonthly(field.barrelsPerDay, field.monthlyShape, field.area, t, field.daysInYear);
+    flags.push({
+      key: "royalty.monthlyShape",
+      status: "assumption",
+      source: "Modelling choice: para 10's bpd tranches are applied to each month's production rate and summed, rather than once to the annual average.",
+      note: "",
+    });
+  }
+  const royaltyTerrain = royaltyTerrainBpd * field.daysInYear * field.fiscalPriceUsd;
 
   const pr = params.priceRoyalty;
   (Object.keys(pr) as Array<keyof typeof pr>).forEach((k) => use<number | boolean>(`priceRoyalty.${k}`, pr[k]));

@@ -3,7 +3,7 @@
 Owner: Charles (Nyong Charles Utobong), final-year Software Engineering student, Abuja. Portfolio project for a KPMG recruiter and MBB applications. Claude writes the code; Charles does the legal reading, the logic and data sorting, and must be able to defend every number. When he is confused, give slow, one-step instructions.
 
 ## What this is
-An oil and gas fiscal regime calculator under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025. TypeScript engine in `src/`, 67 tests in `tests/`, payments EDA in `scripts/eda_payments.py` and `docs/eda/`, published pages in `page/`.
+An oil and gas fiscal regime calculator under the Petroleum Industry Act 2021 and the Nigeria Tax Act 2025. TypeScript engine in `src/`, 71 tests in `tests/`, payments EDA in `scripts/eda_payments.py` and `docs/eda/`, published pages in `page/`.
 
 Run: `npm install`, `npx vitest run`, `npx tsx scripts/sweep.ts`.
 
@@ -24,7 +24,7 @@ Run: `npm install`, `npx vitest run`, `npx tsx scripts/sweep.ts`.
 ## Open items (list them, do not hide them)
 - Capital allowance can now be derived from a capex schedule (`src/capitalAllowance.ts`, PIA Fifth Schedule para 17(1), 20/20/20/20/19% over 5 years from the year an asset is first used), fed into the existing `capitalAllowanceUsd` input rather than typed by hand. The 5 rate params are UNVERIFIED: carried over from the code before the source register existed, not yet personally reread against the signed Act. Still only wired into `src/lifecycle.ts`'s archetype sweep, not into the standalone calculator's own UI (that still takes a single "Capital allowance, $m a year" number).
 - Deepwater/frontier HCT applicability was re-checked 2026-12-22 against `src/params.ts`'s `hct.appliesTo` and confirmed already correct (deep offshore pays, frontier is exempt, NTA s.65(1)/(4)) — an external review flagged this as a gap, but it was a false positive; no change was needed.
-- Monthly production profile / monthly royalty test (PIA requires it; this model uses a yearly average) not yet built. Next item on the Completeness roadmap.
+- Monthly production profile is now available: `FieldYear.monthlyShape` (12 relative weights, Jan-Dec) makes `computeYear` apply the para 10 bpd tranches month by month instead of once to the year's average, via `royaltyBarrelsPerDayMonthly` in `src/engine.ts`. Optional and flagged as an explicit modelling "assumption" (not a verified legal rule) when used. Not yet wired into the standalone calculator's UI, and `src/lifecycle.ts`'s archetype sweep doesn't use it (the three illustrative archetypes have no seasonality, so the flat-average figure is already exact for them).
 - Gas modelling, PSC cost-oil mechanics, and Minimum Effective Tax Rate: not modelled, not yet explicitly decided and documented as in- or out-of-scope.
 - Production sharing contracts not modelled (deepwater covers licences only).
 - 2018 barrels: revenue/price gives 1.30m vs reported 1.2m sold; unreconciled.

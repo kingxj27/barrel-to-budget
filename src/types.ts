@@ -14,9 +14,11 @@ export interface Param<T> {
 export interface FieldYear {
   area: Area;
   licence: Licence;
-  /** Average production per day over the year (the PIA tests monthly production; see README limits). */
+  /** Average production per day over the year. */
   barrelsPerDay: number;
   daysInYear: number;
+  /** 12 relative production weights, Jan-Dec, scaled to barrelsPerDay's average: applies the royalty tranches month by month instead of once to the year's average (the PIA tests monthly production). Omit to use the flat-average approximation. */
+  monthlyShape?: number[];
   fiscalPriceUsd: number;
   opexUsd: number;
   /** Capital allowances claimed this year (Fifth Schedule). An input here; derive it from a capex schedule with src/capitalAllowance.ts. */

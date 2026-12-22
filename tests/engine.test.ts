@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeYear, priceRoyaltyRate, productionAllowanceUsd, royaltyBarrelsPerDay } from "../src/engine";
+import { computeYear, priceRoyaltyRate, productionAllowanceUsd, royaltyBarrelsPerDay, royaltyBarrelsPerDayMonthly } from "../src/engine";
 import { DEFAULT_PARAMS } from "../src/params";
 import type { FieldYear } from "../src/types";
 
@@ -43,6 +43,51 @@ describe("royalty on production (Seventh Schedule para 10)", () => {
     ["frontier", 20_000, 1_500], // flat 7.5%
   ] as const)("%s at %d bopd pays %d barrels a day", (area, bpd, expected) => {
     expect(royaltyBarrelsPerDay(bpd, area, T)).toBeCloseTo(expected, 10);
+  });
+});
+
+describe("royalty on production, monthly test (para 10, assumption: tranches applied per month)", () => {
+  it("reproduces the flat-average formula when every month has the same weight", () => {
+    const avgBpd = 8_000;
+    const shape = new Array(12).fill(1);
+    const flat = royaltyBarrelsPerDay(avgBpd, "onshore", T);
+    const monthly = royaltyBarrelsPerDayMonthly(avgBpd, shape, "onshore", T, 365);
+    expect(monthly).toBeCloseTo(flat, 6);
+  });
+
+  it("pays more than the flat-average approximation for a volatile profile crossing a tranche boundary", () => {
+    const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    // Six months at 4,000 bopd (all in the 5% tier), six at 12,000 bopd (reaching the 15% tier).
+    const shape = [4_000, 4_000, 4_000, 4_000, 4_000, 4_000, 12_000, 12_000, 12_000, 12_000, 12_000, 12_000];
+    const totalShapeDays = shape.reduce((s, w, i) => s + w * days[i]!, 0);
+    const avgBpd = totalShapeDays / 365;
+
+    const monthly = royaltyBarrelsPerDayMonthly(avgBpd, shape, "onshore", T, 365);
+    const expected = shape.reduce((s, bpd, i) => s + royaltyBarrelsPerDay(bpd, "onshore", T) * days[i]!, 0) / 365;
+    expect(monthly).toBeCloseTo(expected, 6);
+
+    const flat = royaltyBarrelsPerDay(avgBpd, "onshore", T);
+    expect(monthly).toBeGreaterThan(flat);
+  });
+
+  it("is zero for an all-zero shape", () => {
+    expect(royaltyBarrelsPerDayMonthly(0, new Array(12).fill(0), "onshore", T, 365)).toBe(0);
+  });
+});
+
+describe("computeYear with a monthly production shape", () => {
+  it("flags the monthly shape as a modelling assumption, and raises royalty for a volatile profile", () => {
+    const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const shape = [4_000, 4_000, 4_000, 4_000, 4_000, 4_000, 12_000, 12_000, 12_000, 12_000, 12_000, 12_000];
+    const avgBpd = shape.reduce((s, w, i) => s + w * days[i]!, 0) / 365;
+    const base = toyField({ barrelsPerDay: avgBpd });
+
+    const flat = computeYear(base);
+    const monthly = computeYear({ ...base, monthlyShape: shape });
+
+    expect(monthly.royaltyTerrain).toBeGreaterThan(flat.royaltyTerrain);
+    expect(monthly.flags.some((f) => f.key === "royalty.monthlyShape" && f.status === "assumption")).toBe(true);
+    expect(flat.flags.some((f) => f.key === "royalty.monthlyShape")).toBe(false);
   });
 });
 

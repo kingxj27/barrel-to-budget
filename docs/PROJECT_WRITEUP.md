@@ -139,6 +139,19 @@ rule that every parameter must carry a verified/unverified/assumption tag.
   typed-in number rather than a capex schedule, and the new rates need Charles's own reread against the
   signed Act.
 
+**23 Dec 2026 — a monthly production profile for the royalty test.**
+- Added `FieldYear.monthlyShape` (12 relative production weights, Jan-Dec) and
+  `royaltyBarrelsPerDayMonthly` in `src/engine.ts`: when a shape is given, `computeYear` applies the
+  Seventh Schedule para 10 bpd tranches to each month's production rate and sums them, instead of
+  applying them once to the year's smoothed average. Optional, fully backward compatible, and flagged
+  as an explicit modelling "assumption" when used (not a verified legal rule — the Act's own exact
+  monthly test mechanics aren't fully nailed down yet, only that the annual-average approximation is
+  known to understate the progressive tranches for a volatile production profile).
+- Tested against the existing tranche function itself (reproduces the flat case for a uniform shape;
+  pays strictly more for a profile that crosses a tranche boundary).
+- Not yet wired into the standalone calculator's UI, and not used by `src/lifecycle.ts`'s illustrative
+  archetypes (which have no within-year seasonality, so their flat-average figures are already exact).
+
 ---
 
 ## 4. Architecture
@@ -336,7 +349,7 @@ Two technical techniques came out of this that are worth naming on their own:
 
 - **Live**, deployed at https://pia-fiscal-calculator.vercel.app, with a public source repository at
   https://github.com/kingxj27/barrel-to-budget.
-- **67/67 tests passing**, TypeScript compiling clean (`npm run typecheck`).
+- **71/71 tests passing**, TypeScript compiling clean (`npm run typecheck`).
 - **40/45 source-register parameters** at Verified or High confidence; the 5 Fifth Schedule capital
   allowance rates (added 22 Dec 2026, see below) are unverified, carried over from the code before the
   register existed.

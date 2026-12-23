@@ -191,10 +191,20 @@ a:hover,a:focus-visible{text-decoration:underline}
   <div class="field"><label for="area">Area</label><select id="area"><option value="onshore">Onshore</option><option value="shallow">Shallow water</option><option value="deep">Deep offshore</option><option value="frontier">Frontier</option></select></div>
   <div class="field"><label for="lic">Licence</label><select id="lic"><option value="PML">PML (30% HCT)</option><option value="PPL">PPL (15% HCT)</option></select></div>
   <div class="field"><label for="allow">Capital allowance, $m a year</label><input type="number" id="allow" min="0" step="0.5" inputmode="decimal"></div>
+  <details><summary>Derive from a capex schedule (Fifth Schedule)</summary><div class="adv">
+   <div class="field"><label for="cx0">Capex this year, $m</label><input type="number" id="cx0" min="0" step="0.5" inputmode="decimal"></div>
+   <div class="field"><label for="cx1">Capex 1 year ago, $m</label><input type="number" id="cx1" min="0" step="0.5" inputmode="decimal"></div>
+   <div class="field"><label for="cx2">Capex 2 years ago, $m</label><input type="number" id="cx2" min="0" step="0.5" inputmode="decimal"></div>
+   <div class="field"><label for="cx3">Capex 3 years ago, $m</label><input type="number" id="cx3" min="0" step="0.5" inputmode="decimal"></div>
+   <div class="field"><label for="cx4">Capex 4 years ago, $m</label><input type="number" id="cx4" min="0" step="0.5" inputmode="decimal"></div>
+   <p class="note" id="cxnote" hidden></p>
+  </div></details>
   <div class="field"><label for="capex">Cash capex, $m (optional)</label><input type="number" id="capex" min="0" step="0.5" inputmode="decimal" placeholder="same as allowance"></div>
   <div class="field"><label for="nddc">NDDC budget, $m</label><input type="number" id="nddc" min="0" step="0.5" inputmode="decimal"></div>
   <div class="field"><label for="yr">Assessment year</label><input type="number" id="yr" min="2021" max="2040" step="1" inputmode="numeric"></div>
   <div class="field"><label for="cum">Barrels produced before, millions</label><input type="number" id="cum" min="0" step="1" inputmode="decimal"></div>
+  <div class="field"><label for="mshape">Monthly production shape, 12 numbers (optional)</label><input type="text" id="mshape" inputmode="decimal" placeholder="flat if blank, e.g. 1,1,1,1,1,1,1,1,1,1,1,1"></div>
+  <p class="note" id="mshapenote" hidden></p>
   <label class="check"><input type="checkbox" id="conv"> Converted lease</label>
  </div></details>
 </aside>
@@ -221,12 +231,36 @@ var COL=[["Royalty","--s1"],["Hydrocarbon tax","--s2"],["Income tax and developm
 function m(x,d){d=d==null?1:d;var s=Math.abs(x)/1e6;return (x<0?"-":"")+"$"+s.toFixed(d)+"m"}
 function pct(x){return Math.round(x*100)+"%"}
 function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:0}
+function updateCapexSchedule(){
+ var cxIds=["cx0","cx1","cx2","cx3","cx4"];
+ var any=cxIds.some(function(id){return $(id).value!==""});
+ var allowEl=$("allow"), note=$("cxnote");
+ if(!any){allowEl.readOnly=false;note.hidden=true;return}
+ var yr=Math.round(num("yr"))||2026;
+ var tranches=cxIds.map(function(id,i){return {year:yr-i,amountUsd:(parseFloat($(id).value)||0)*1e6}});
+ var total=E.annualCapitalAllowance(tranches,yr);
+ allowEl.value=+(total/1e6).toFixed(6);
+ allowEl.readOnly=true;
+ note.hidden=false;
+ note.textContent="Derived from the capex schedule above: "+m(total)+" this year (Fifth Schedule para 17(1), 20/20/20/20/19% over 5 years per tranche, each tranche on its own clock). Clear all 5 fields to type a figure directly.";
+}
+function parseMonthlyShape(){
+ var raw=$("mshape").value.trim(), note=$("mshapenote");
+ if(raw===""){note.hidden=true;return undefined}
+ var parts=raw.split(",").map(function(s){return parseFloat(s.trim())});
+ var valid=parts.length===12&&parts.every(function(x){return isFinite(x)&&x>=0});
+ if(!valid){note.hidden=false;note.textContent="Needs exactly 12 comma-separated non-negative numbers, Jan-Dec. Using the flat yearly average until then.";return undefined}
+ note.hidden=true;
+ return parts;
+}
 function read(){
+ updateCapexSchedule();
  var bpd=num("bpd");
  return {area:$("area").value,licence:$("lic").value,barrelsPerDay:bpd,daysInYear:365,fiscalPriceUsd:num("price"),
   opexUsd:num("opex")*bpd*365,capitalAllowanceUsd:num("allow")*1e6,
   capexCashUsd:$("capex").value===""?undefined:num("capex")*1e6,
-  nddcBudgetUsd:num("nddc")*1e6,cumulativeBarrelsBefore:num("cum")*1e6,assessmentYear:Math.round(num("yr"))||2026,convertedLease:$("conv").checked};
+  nddcBudgetUsd:num("nddc")*1e6,cumulativeBarrelsBefore:num("cum")*1e6,assessmentYear:Math.round(num("yr"))||2026,convertedLease:$("conv").checked,
+  monthlyShape:parseMonthlyShape()};
 }
 function readAt(p){var f=read();f.fiscalPriceUsd=p;return f}
 function crossoverPrice(){
@@ -294,7 +328,9 @@ function renderSensitivity(){
 }
 function fill(p){
  $("price").value=p.price;$("bpd").value=p.bpd;$("opex").value=p.opex;$("area").value=p.area;$("lic").value=p.lic;
- $("allow").value=p.allow;$("capex").value=p.capex;$("nddc").value=p.nddc;$("yr").value=p.yr;$("cum").value=p.cum;$("conv").checked=p.conv;
+ ["cx0","cx1","cx2","cx3","cx4"].forEach(function(id){$(id).value=""});
+ $("allow").readOnly=false;$("allow").value=p.allow;$("capex").value=p.capex;$("nddc").value=p.nddc;$("yr").value=p.yr;$("cum").value=p.cum;$("conv").checked=p.conv;
+ $("mshape").value="";
 }
 function render(){
  $("priceO").textContent="$"+num("price");
@@ -406,7 +442,7 @@ function buildSummary(){
 }
 function load(k){cur=PRE[k];edited=false;fill(cur);["p18","p17","p23"].forEach(function(id){$(id).setAttribute("aria-pressed",k===id);$(id).className=k===id?"primary":""});render()}
 $("p18").onclick=function(){load("p18")};$("p17").onclick=function(){load("p17")};$("p23").onclick=function(){load("p23")};
-["price","bpd","opex","area","lic","allow","capex","nddc","yr","cum","conv"].forEach(function(id){$(id).addEventListener("input",function(){edited=true;render()});$(id).addEventListener("change",function(){edited=true;render()})});
+["price","bpd","opex","area","lic","allow","cx0","cx1","cx2","cx3","cx4","capex","nddc","yr","cum","mshape","conv"].forEach(function(id){$(id).addEventListener("input",function(){edited=true;render()});$(id).addEventListener("change",function(){edited=true;render()})});
 $("sensVar").addEventListener("change",renderSensitivity);
 ["bbbBear","bbbBase","bbbBull"].forEach(function(id){$(id).addEventListener("input",renderBBB);$(id).addEventListener("change",renderBBB)});
 $("tv").onclick=function(){var on=$("tbl").hidden;$("tbl").hidden=!on;$("tv").setAttribute("aria-pressed",on);$("tv").textContent=on?"Hide table":"View as table"};

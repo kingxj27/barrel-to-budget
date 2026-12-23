@@ -152,6 +152,25 @@ rule that every parameter must carry a verified/unverified/assumption tag.
 - Not yet wired into the standalone calculator's UI, and not used by `src/lifecycle.ts`'s illustrative
   archetypes (which have no within-year seasonality, so their flat-average figures are already exact).
 
+**23 Dec 2026 — wiring both into the standalone calculator's own UI.**
+- Added an optional "Derive from a capex schedule" panel under the calculator's Advanced section: 5
+  fields (this year back to 4 years ago), computed live via the same `annualCapitalAllowance` function
+  used by the archetype sweep, filling and read-only-locking the "Capital allowance, $m a year" field
+  while any of the 5 are non-empty. Clearing all 5 hands the field back for direct typing.
+- Added an optional "Monthly production shape, 12 numbers" text field, parsed into `monthlyShape` when
+  it holds exactly 12 valid non-negative numbers, otherwise silently ignored (falls back to the flat
+  yearly average, same as before).
+- Both pass through `read()` with no change to its two-track design (a separate `rawInputs()`/
+  `fieldFromRaw()` pair feeds the Sensitivity sweep only, and intentionally doesn't carry the monthly
+  shape, since shape isn't a sensitivity-sweep variable).
+- Caught and fixed one bug before shipping: the new capex-schedule `<details>` accidentally carried the
+  same `.adv` grid class as its own inner wrapper div, double-nesting the CSS grid and badly garbling
+  the layout. Fixed by removing the class from the outer `<details>`, verified live before and after.
+- Verified live end to end: Ogbele 2018 still reproduces $40.8m with nothing filled in; entering $100m
+  of capex this year derives exactly $20.0m (20% para 17(1) rate) and drops government take to $36.7m;
+  a seasonal monthly shape at the same average bpd raises royalty over the flat-average figure and
+  surfaces the `royalty.monthlyShape` assumption flag in "Assumptions behind this result".
+
 ---
 
 ## 4. Architecture

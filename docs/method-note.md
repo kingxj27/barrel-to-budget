@@ -33,8 +33,8 @@ I ran the Ogbele field (operated by NDPR, a subsidiary of Aradel) through the ca
 - Deep offshore production sharing contracts are not modelled. Deepwater results cover licences only.
 - Ogbele-only capex is not stated in the report.
 - The report says 1.2m barrels were sold in 2018, but revenue / price gives 1.30m. If 1.2m is right, the 2018 what-if is about $36m, not $41m. The two figures are not reconciled.
-- The payments table shows $60.3m of company income tax for NDPR in 2018. The report and the model do not support it, and I could not explain it.
-- Payments-table royalty ($4.27m and $6.47m) sits close to the what-if royalty ($4.53m and $7.14m) but below the report's royalty line ($9.89m and $11.64m). Cause not established.
+- The payments table shows $60.26m of company income tax for NDPR in 2018. The report and the model do not support it. Checked 2026-12-23 against every other company's 2018 CIT line in the same dataset: it's the largest of all of them, ahead of Shell, Mobil, Agip and Total, for a company running one small marginal field. Almost certainly a data error in the source disclosure, though the exact mechanism isn't identified.
+- Payments-table royalty ($4.27m and $6.47m) sits close to the what-if royalty ($4.53m and $7.14m) but below the report's royalty line ($9.89m and $11.64m). The two independent figures (payments data and the statute-based model) agree with each other; the report's own figure is the one that looks like the outlier. Exact cause (a bundled line item, an accrual true-up) not established.
 
 ## What changed my mind
 I first assumed deepwater fields pay no hydrocarbon tax, following the PIA (s.260(3)). The Nigeria Tax Act s.65(1) names deep offshore and s.65(4) keeps only the frontier exemption, so I changed the model. That raised the price a deepwater company needs to break even to about $50.

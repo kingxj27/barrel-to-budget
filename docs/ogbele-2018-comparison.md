@@ -43,7 +43,7 @@ Script: scripts/ogbele2018.ts. Base case with the $71 price was checked against 
 - Part of the gap is probably tax incentives and brought-forward losses: Note 24 shows N9.03bn of previously unrecognised incentives and N3.06bn of unrecognised losses recognised in 2018. The what-if models neither.
 - Royalty is below 5,000 barrels a day, so the whole production royalty falls in the 5% tranche.
 - Share of pre-fiscal profit is not meaningful for 2018: capex was $26m to $43m against a $13m allowance proxy, so the take exceeds cash profit at the high end.
-- The payments-data company income tax ($60.3m, 62% of revenue) disagrees with both the report and the model. Unexplained; the raw source file has the same value.
+- The payments-data company income tax ($60.26m, 62% of revenue) disagrees with both the report and the model; the raw source file has the same value, so it isn't a cleaning artifact. It is very likely a data error in the source NEITI-style disclosure, not a genuine figure: it is the single largest 2018 company-income-tax line in the whole payments dataset, ahead of Total E&P Nigeria ($47.9m), NAOC/Agip ($43.6m), Mobil Producing Nigeria ($23.5m) and Shell Petroleum Development Company ($18.3m) — all of them multi-hundred-thousand-bopd joint-venture operators, next to NDPR's single marginal field at roughly 3,500-9,700 bopd across 2017-2023. The exact mechanism (a currency mix-up, a mis-attributed row, a multi-year assessment paid at once) hasn't been identified.
 
 ## Limits
 

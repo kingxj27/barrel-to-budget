@@ -78,10 +78,13 @@ take" number hides.
 
 **4. Checked against reality (Ogbele tab, ~1 min).** Switch to Ogbele. Say plainly that the PIA did
 not apply in 2017 or 2018, so this is a what-if, not a validation, then show the gap between the
-modelled figure and what was actually reported paid, and name the two or three things that don't
-reconcile (the barrels mismatch, the unexplained 2018 tax line) rather than explaining them away.
-If asked for something closer to a real validation, mention the Akpo/NEITI royalty check in the
-Method tab, a genuine government receipt for a deep offshore field.
+modelled figure and what was actually reported paid. Name the one thing that still doesn't reconcile
+(a $60.3m 2018 tax line that's verbatim in NEITI's own primary audit but looks wrong next to Shell's,
+Mobil's, Agip's and Total's for the same year) rather than explaining it away — and mention that a
+second apparent gap (the barrels figure) turned out to resolve cleanly against a second independent
+source, which is itself worth saying: not every anomaly stays unexplained once you check it against
+another source. If asked for something closer to a real validation, mention the Akpo/NEITI royalty
+check in the Method tab, a genuine government receipt for a deep offshore field.
 
 **5. Why trust any of the numbers (Method tab, ~1 min).** Finish on Method and assumptions. Open the
 statutory source register and point at one row: Act, section, a dated confirmation against the signed

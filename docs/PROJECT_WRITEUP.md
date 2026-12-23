@@ -171,6 +171,31 @@ rule that every parameter must carry a verified/unverified/assumption tag.
   a seasonal monthly shape at the same average bpd raises royalty over the flat-average figure and
   surfaces the `royalty.monthlyShape` assumption flag in "Assumptions behind this result".
 
+**23 Dec 2026 — chasing down three of the open payments-data puzzles.**
+- The $60.26m 2018 NDPR company-income-tax line, previously just "unexplained": checked it against
+  every other company's 2018 CIT line in the same dataset (`data/raw/companies_revenue_streams-NG.csv`)
+  — it's the single largest of all of them, ahead of Shell, Mobil, Agip and Total, for a company running
+  one small marginal field. Then checked it against the primary source directly: fetched NEITI's own
+  2018 Oil and Gas Audit report from eiti.org and found the identical $60.26m figure verbatim on its
+  own company fiscal-payments table (p.70). So the number isn't a digitization error introduced by this
+  project — it's in the primary audit itself — but it still looks wrong given the scale comparison.
+  Whether that's NEITI's own error or a genuine one-off (a back-tax settlement) isn't established.
+- The 2018 barrels gap (1.30m implied by revenue/price vs. the company's "1.2m sold"): the same NEITI
+  audit states NDPR's 2018 "fiscalised production" as 1,302.67 thousand barrels — 1.303m, matching
+  revenue/price to within 0.1%. The company's own "1.2m sold" looks like a different, rounded, narrative
+  figure, not a real contradiction of the model. Mostly resolved.
+- The 2019 payments-data gap, previously just "broken (naira)": confirmed the naira-to-dollar rate used
+  is internally consistent (about N306/$1) and that `scripts/clean_payments.py` takes `revenues_USD` as
+  given rather than recomputing it, so the fault isn't in this project's own pipeline. The underlying
+  naira figures are themselves too small by roughly 100-400x across the whole 2019 NGN slice of the
+  dataset, not just NDPR's rows — Shell's, Chevron's and Mobil's 2019 royalty rows are 100-400x below
+  their 2018 USD-denominated ones too. A source-disclosure problem, not something fixable here.
+- Also checked: NDPR has no 2020 rows at all in the raw dataset, though other companies do (confirms
+  the existing "2020 no rows" note was accurate, not a parsing bug).
+- One item stayed blocked: a prior attempt to re-read NDPR's own annual report at its original source
+  (africanfinancials.com) hit a paywall and an automated-access block; that document was not re-fetched
+  by any other route.
+
 ---
 
 ## 4. Architecture
@@ -281,7 +306,7 @@ why.* Four real field-years were checked, each with a progressively harder data 
 | Field-year | Source | What made it hard | Result |
 |---|---|---|---|
 | Ogbele 2017 | NDPR's own annual report (comparative column) | 2017 wasn't the report's primary year, so its exchange rate had to be borrowed from 2018, flagged as an assumption | What-if $35.0m (43%) vs. reported $10.6m (13%) |
-| Ogbele 2018 | NDPR's own annual report | Barrels-sold figure didn't reconcile to revenue/price by about 8%; one payments-table line ($60.3m company income tax) disagreed with both the report and the model for reasons never resolved | What-if $40.8m (42%) vs. reported $15.3m (16%) |
+| Ogbele 2018 | NDPR's own annual report | Barrels-sold figure didn't reconcile to revenue/price by about 8% (later resolved against a second, independent source: NEITI's own 2018 audit, which matches revenue/price to within 0.1%); one payments-table line ($60.3m company income tax) disagreed with both the report and the model, and turned out to be verbatim in NEITI's own primary audit rather than a compilation error, but still looks wrong given its scale next to Shell's, Mobil's, Agip's and Total's | What-if $40.8m (42%) vs. reported $15.3m (16%) |
 | Ogbele 2023 | Aradel Holdings' 2024 annual report (post-merger) | A 222-page PDF whose financial tables garbled on plain text extraction, requiring page-image rendering instead; a segment note whose own total didn't reconcile to the primary income statement (flagged, not hidden); 2023's exchange rate had no company-disclosed figure because it was Nigeria's FX-unification year, so an external CBN average was used instead and clearly labelled as such | What-if $83.2m (31%) vs. reported $34.5m (13%) |
 | Akpo (OML 130) 2023 | NEITI's own field-level payments appendix | The appendix itself was the hard part: NEITI's main report PDFs reference it but never contain it; it turned out to be a separate spreadsheet on NEITI's own site, reachable only over plain HTTP because the site's HTTPS certificate has expired. No cost data exists for this field, so only royalty (which needs none) could be checked | Real royalty 1.63x the modelled figure — the opposite direction, because this field hasn't converted to the PIA/NTA regime |
 

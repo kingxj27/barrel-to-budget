@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Barrel to Budget Calculator</title>
-<script>document.documentElement.setAttribute("data-mode", (location.hash||"").slice(1) === "scenarios" ? "scenarios" : (location.hash||"").slice(1) === "sensitivity" ? "sensitivity" : "calculator")</script>
+<script>document.documentElement.setAttribute("data-mode", (location.hash||"").slice(1) === "scenarios" ? "scenarios" : (location.hash||"").slice(1) === "sensitivity" ? "sensitivity" : "calculator");if(window.self!==window.top)document.documentElement.setAttribute("data-embedded","1")</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#292d29;--surface:oklch(from #292d29 calc(l + 0.05) c h);--ink:oklch(93% 0.004 255);--ink2:oklch(76% 0.008 255);--ink3:oklch(62% 0.008 255);
@@ -19,6 +19,7 @@ h1,h2,h3,p{margin:0}
 h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.01em}
 .num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 header{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+:root[data-embedded="1"] header{display:none}
 .kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
 .lede{color:var(--ink2);max-width:62ch}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -132,7 +133,7 @@ a:hover,a:focus-visible{text-decoration:underline}
 <header>
 <p class="kicker"><a href="/page/dashboard/index.html" target="_top" style="color:inherit">&larr; Barrel to Budget</a></p>
 <h1 style="font-size:15px;font-weight:500;color:var(--ink2)">Oil and gas fiscal regime calculator: PIA 2021 and the Nigeria Tax Act 2025</h1>
-<p class="sub pagelink"><a href="/page/index.html#method">Method and assumptions</a> &middot; <a href="/page/index.html#sensitivity">how take moves with price, across three field types</a></p>
+<p class="sub pagelink"><a href="/page/index.html#method">Method and assumptions</a> &middot; <a href="/page/index.html#sensitivity">Sensitivity analysis</a></p>
 </header>
 <div class="grid">
 <main class="card" id="out" aria-live="polite">
@@ -354,15 +355,15 @@ function render(){
  var lg=$("legend");lg.innerHTML="";COL.forEach(function(c){var s=document.createElement("span");var w=document.createElement("i");w.className="sw";w.style.background=c[1]==="rest"?"var(--rest)":"var("+c[1]+")";s.appendChild(w);s.appendChild(document.createTextNode(c[0]));lg.appendChild(s)});
  var st=[];
  st.push(["Government take",m(take),pct(share)+" of revenue"]);
- if(r.preFiscalCashProfit>0)st.push(["Share of pre-fiscal profit",pct(take/r.preFiscalCashProfit),"profit before government take: "+m(r.preFiscalCashProfit)]);
+ if(r.preFiscalCashProfit>0)st.push(["Share of pre-fiscal profit",pct(take/r.preFiscalCashProfit),"profit before government take: "+m(r.preFiscalCashProfit),"Single year; capex is front-loaded, so this overstates the life-of-field share."]);
  st.push(["Company net cash",m(r.companyNetCash),"after take and HCDT"]);
- $("stats").innerHTML=st.map(function(s){return '<div class="stat"><small>'+s[0]+'</small><b>'+s[1]+'</b><small>'+s[2]+'</small></div>'}).join("");
+ $("stats").innerHTML=st.map(function(s){return '<div class="stat"><small>'+s[0]+'</small><b>'+s[1]+'</b><small>'+s[2]+'</small>'+(s[3]?'<small>'+s[3]+'</small>':'')+'</div>'}).join("");
  var co=crossoverPrice(), companyAheadNow=r.companyNetCash>=take, gl=$("gainlose");
  if(co.price==null){
-  gl.innerHTML="<b>Who gains, who loses:</b> from $20 to $150 a barrel, at these settings the "+(co.companyAhead?"company keeps":"government takes")+" more throughout. They do not cross in this range.";
+  gl.innerHTML="<b>Who gains, who loses:</b> from $20 to $150 a barrel, at these settings "+(co.companyAhead?"the company's net cash stays bigger than the government's take":"the government's take stays bigger than the company's net cash")+", throughout. They do not cross in this range.";
  }else{
-  var below=co.companyAheadBelow?"company":"government", above=co.companyAheadBelow?"government":"company";
-  gl.innerHTML="<b>Who gains, who loses:</b> below $"+co.price.toFixed(0)+" a barrel the "+below+" keeps more; above it, the "+above+" does. At today's $"+f.fiscalPriceUsd+", the "+(companyAheadNow?"company":"government")+" is ahead.";
+  var below=co.companyAheadBelow?"the company's net cash is bigger":"the government's take is bigger", above=co.companyAheadBelow?"the government's take is bigger":"the company's net cash is bigger";
+  gl.innerHTML="<b>Who gains, who loses:</b> below $"+co.price.toFixed(0)+" a barrel "+below+"; above it, "+above+". At today's $"+f.fiscalPriceUsd+", the "+(companyAheadNow?"company's net cash":"government's take")+" is bigger.";
  }
  var cp=$("compare");
  if(snapA){

@@ -24,7 +24,7 @@ Each result lists the unverified or assumed parameters it relied on, so nobody m
 - **`page/app/index.html`**, the calculator on its own: oil price, production and licence terms in, government take and the split out, with every assumption behind the result listed and labelled. Includes a "who gains, who loses" price read-out, a side-by-side scenario comparison, and a sensitivity-analysis tool (sweep one input, royalty rate or the hydrocarbon-tax cost-price cap from -40% to +40%, see government take and company net cash move).
 - **`page/index.html`**, the narrative explainer: break-even and sensitivity charts across three illustrative fields (onshore, shallow water, deepwater), the Ogbele real-field comparison, and the method/assumptions page (including the statutory source register and the independent checks). `page/app/template.html` is the calculator's source; run the build step below after editing it.
 - **`page/summary.html`**, a one-page, printable executive summary: the problem, the method, three findings, one chart, key limitations and recommendations. Has its own "Save as PDF" button.
-- **`page/qa/index.html`**, Charles's own quiz-review notes, not part of the public site.
+- **`page/qa/index.html`**, my own quiz-review notes, not part of the public site.
 
 Don't just open the HTML files directly. The dashboard embeds the other pages as iframes with root-relative paths (`/page/...`), which only resolve over an actual server. Run `npm run dev`, then open `http://localhost:4199/page/dashboard/index.html`.
 
@@ -62,11 +62,6 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 | `scripts/build-source-register.ts`, `docs/source-register.md`/`.json` | Every parameter in `src/params.ts`, flattened with its Act, section and a confidence tier derived from status. Rerun after any change to `src/params.ts`; also renders on the Method page |
 | `page/` | The front end, see "The interface" above |
 
-## How the work is split
-
-- **Charles:** reads the law, decides how each rule works, sources and cleans the data, and checks every output by hand.
-- **Claude:** writes the code and tests, and explains any line on request.
-
 ## Known limits
 
 - A monthly production profile is available (`FieldYear.monthlyShape`), including in the standalone calculator's own UI, applying the royalty tranches month by month instead of once to the year's average; it's optional and flagged as a modelling assumption when used
@@ -82,7 +77,7 @@ node -e "const fs=require('fs');const t=fs.readFileSync('page/app/template.html'
 
 The core engine, front end, source register and independent checks are done; see `docs/akpo-2023-royalty-check.md`, `docs/ogbele-2023-comparison.md` and `docs/eda/EDA_summary.md` for the most recent additions. Genuinely open items, roughly in order of impact:
 
-1. ~~A real capital allowance engine.~~ Done, including the standalone calculator's own UI: an optional "Derive from a capex schedule" panel (this year plus up to 4 years back) computes the Fifth Schedule allowance and fills the capital allowance field, read-only while active. Still open: have Charles reread the Fifth Schedule rates against the signed Act (currently unverified).
+1. ~~A real capital allowance engine.~~ Done, including the standalone calculator's own UI: an optional "Derive from a capex schedule" panel (this year plus up to 4 years back) computes the Fifth Schedule allowance and fills the capital allowance field, read-only while active. Still open: I need to reread the Fifth Schedule rates against the signed Act (currently unverified).
 2. ~~A monthly production profile option.~~ Done, including the standalone calculator's own UI: an optional "Monthly production shape" field (12 comma-separated numbers) runs the royalty test month by month instead of the yearly average.
 3. ~~A decision, and a clearly labelled banner either way, on gas fields and PSC cost-oil mechanics.~~ Decided: both are out of scope, along with the minimum effective tax rate, documented on the Method page and shown in the calculator's own info note (and, for deep offshore/frontier, directly under the result).
-4. Charles to keep rereading the statutory source register's date-checked column against the primary legal text as any parameter changes; `scripts/build-source-register.ts` regenerates it from `src/params.ts`.
+4. Keep rereading the statutory source register's date-checked column against the primary legal text as any parameter changes; `scripts/build-source-register.ts` regenerates it from `src/params.ts`.

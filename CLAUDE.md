@@ -43,7 +43,7 @@ Extras agreed: (6) scenario comparison, two cases side by side; (7) "who gains, 
 Every chart and table gets a one-line "so what". Add a "what the model can't tell you" box. Method page lists parameters with status and source. Insights tab must state the data limits.
 
 ## Design references (in `design/`)
-Files 1 to 4 are dashboard layout references (sidebar, tabs, four-figure strip, cards). `5_ui_checklist.jpg` is Charles's 20-point UI checklist. `hero_rig_worker_ai.png` is an AI-generated image Charles made for the story page hero. Label it as an illustration on the page, embed it as a compressed data URI (published pages cannot load remote images), and check the text on top of it for contrast in both themes. Reference screenshots from other products (Bonsai, WFP) are for layout ideas only: do not copy their branding, photos or wording.
+The dashboard layout references (sidebar, tabs, four-figure strip, cards — screenshots from other products, Bonsai/WFP, for layout ideas only) were removed from git on 2026-12-28 as repo cleanup; they're no longer in the working tree. `5_ui_checklist.jpg` is Charles's 20-point UI checklist. `hero_rig_worker_ai.png` is an AI-generated image Charles made for the story page hero. Label it as an illustration on the page, embed it as a compressed data URI (published pages cannot load remote images), and check the text on top of it for contrast in both themes.
 
 ## Housekeeping
 README.md was refreshed 2026-12-22 (test count, Ogbele/Akpo provenance, a trimmed "what's left" section). Keep it in sync with this file when either changes.

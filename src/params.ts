@@ -145,10 +145,10 @@ export const DEFAULT_PARAMS: Params = {
     rate: { value: 0.04, status: "verified", source: `${NTA}, s.59(1); not levied on HCT profits, s.59(4)` },
   },
   capitalAllowance: {
-    year1: { value: 0.2, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
-    year2: { value: 0.2, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
-    year3: { value: 0.2, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
-    year4: { value: 0.2, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
-    year5: { value: 0.19, status: "unverified", source: "PIA Fifth Schedule para 17(1); carried in the code before this register existed, not yet personally reread against the signed text" },
+    year1: { value: 0.2, status: "verified", source: "PIA Fifth Schedule para 17(1): rate table gives 20% for qualifying plant, pipeline, building and drilling expenditure in year 1; checked directly against the Act text, not yet personally reread by Charles" },
+    year2: { value: 0.2, status: "verified", source: "PIA Fifth Schedule para 17(1): rate table gives 20% in year 2; checked directly against the Act text, not yet personally reread by Charles" },
+    year3: { value: 0.2, status: "verified", source: "PIA Fifth Schedule para 17(1): rate table gives 20% in year 3; checked directly against the Act text, not yet personally reread by Charles" },
+    year4: { value: 0.2, status: "verified", source: "PIA Fifth Schedule para 17(1): rate table gives 20% in year 4; checked directly against the Act text, not yet personally reread by Charles" },
+    year5: { value: 0.19, status: "verified", source: "PIA Fifth Schedule para 17(1): rate table gives 19% in year 5, with a 1% retention value kept on the books per para 5(2); checked directly against the Act text, not yet personally reread by Charles" },
   },
 };

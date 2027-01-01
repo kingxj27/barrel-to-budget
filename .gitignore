@@ -2,3 +2,5 @@ node_modules
 *.log
 
 .vercel
+
+CLAUDE.md
